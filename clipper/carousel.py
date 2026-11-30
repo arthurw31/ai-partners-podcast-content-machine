@@ -44,6 +44,12 @@ CTA_DEFAULT = {"title": "Vous voulez [[la même chose]] dans votre entreprise ?"
                "button": "Réserver un échange", "note": "Lien dans le post 👇", "booking_url": "",
                "post_line": "📅 Réserver un échange avec nous : {url}",
                "episode": "L'épisode complet : AI Corner {number}, sur YouTube"}
+# Texte fixe du gabarit selon la langue du carrousel (`"lang": "en"` dans contenu.json ; Arthur, 30/11/2026 : « traduis en
+# anglais le dernier carrousel de Coty ») ; les textes de la slide finale viennent alors du `cta` du contenu, pas de brand.yaml.
+LABELS = {"fr": {"next": "GLISSEZ", "stat": "Le chiffre", "recap": "À retenir", "take": "À retenir", "context": "Le contexte",
+                 "idea": "Idée", "watch": "À écouter sur YouTube"},
+          "en": {"next": "SWIPE", "stat": "The number", "recap": "Key takeaways", "take": "Takeaway", "context": "Context",
+                 "idea": "Idea", "watch": "Watch on YouTube"}}
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -791,7 +797,8 @@ def _slide_html(s: dict, i: int, n: int, style: str, ctx: dict) -> str:
     kind = s.get("kind", "point")
     dark_logo = style == "portrait" and kind not in ("cover", "cta", "quote")
     logo = f'<div class="logo">{ctx["logo_dark" if dark_logo else "logo_white"]}</div>'
-    nxt = '<div class="next">GLISSEZ <span>→</span></div>' if i == 1 else f'<div class="page">{i:02d} / {n:02d}</div>'
+    L = ctx.get("L") or LABELS["fr"]
+    nxt = f'<div class="next">{L["next"]} <span>→</span></div>' if i == 1 else f'<div class="page">{i:02d} / {n:02d}</div>'
     foot = f'<div class="foot">{logo}{nxt if i < n else ""}</div>'
     deco = ""
     if style == "mix":                      # couverture « portrait » + slides « cas client » (choix d'Arthur, 12/10/2026)
@@ -819,7 +826,7 @@ def _slide_html(s: dict, i: int, n: int, style: str, ctx: dict) -> str:
                  f'{sub}<div class="who">{gl}<span>{html.escape(ctx["guest_line"])}</span></div>')
     elif kind == "stat":
         card_open, card_close = ('<div class="card">', '</div>') if style == "usecase" else ("", "")
-        inner = (f'<div class="sub">{_hl(s.get("title") or "Le chiffre")}</div>{card_open}'
+        inner = (f'<div class="sub">{_hl(s.get("title") or L["stat"])}</div>{card_open}'
                  f'<div class="statv">{html.escape(str(s.get("value", "")))}</div>'
                  f'<div class="statl">{_hl(s.get("label", ""))}</div>{_visual_html(s.get("visual"), ctx)}'
                  f'<div class="body fit" style="margin-top:30px;height:{130 if s.get("visual") else 260}px">{_hl(s.get("body", ""))}</div>{card_close}')
@@ -831,21 +838,21 @@ def _slide_html(s: dict, i: int, n: int, style: str, ctx: dict) -> str:
                  f'{_hl(_cap(s.get("text")))}</span><span class="by">— {html.escape(ctx["guest_line"])}</span></div>')
     elif kind == "recap":
         items = "".join(f"<li><b>{k:02d}</b><span>{_hl(x)}</span></li>" for k, x in enumerate(s.get("items") or [], 1))
-        inner = f'<h2 class="fit" style="height:200px"><span>{_hl(s.get("title") or "À retenir")}</span></h2><ul class="rlist fit">{items}</ul>'
+        inner = f'<h2 class="fit" style="height:200px"><span>{_hl(s.get("title") or L["recap"])}</span></h2><ul class="rlist fit">{items}</ul>'
     elif kind == "cta":
         inner = (f'<h1 class="fit"><span>{_hl(s.get("title"))}</span></h1><p class="fit"><span>{_hl(s.get("text"))}</span></p>'
                  f'<div class="btn">{html.escape(s.get("button", ""))} →</div><div class="url">{html.escape(s.get("note") or s.get("url", ""))}</div>'
-                 + (f'<div class="eprow"><img src="{ctx["thumb"]}"><div><b>À écouter sur YouTube</b><span>{html.escape(s.get("episode", ""))}</span></div></div>'
+                 + (f'<div class="eprow"><img src="{ctx["thumb"]}"><div><b>{L["watch"]}</b><span>{html.escape(s.get("episode", ""))}</span></div></div>'
                     if ctx.get("thumb") else f'<div class="ep">{html.escape(s.get("episode", ""))}</div>'))
     else:                                   # intro / point
-        label = "Le contexte" if kind == "intro" else f"Idée {s.get('n') or i - 1}"
+        label = L["context"] if kind == "intro" else f"{L['idea']} {s.get('n') or i - 1}"
         if style == "usecase":
-            tk = (f'<div class="take"><b>À retenir</b>{_hl(s["takeaway"])}</div>' if s.get("takeaway") else "")
+            tk = (f'<div class="take"><b>{L["take"]}</b>{_hl(s["takeaway"])}</div>' if s.get("takeaway") else "")
             num = f'<div class="num">{int(s.get("n") or i - 1)}</div>' if kind == "point" and not tk else ""   # le numéro est dans « Idée n »
             inner = (f'<h2 class="fit"><span>{_hl(s.get("title"))}</span></h2><div class="sub">{label}</div>'
                      f'<div class="card">{vis}{num}<div class="body fit">{_hl(s.get("body"))}</div>{tk}</div>{q}')
         elif style == "lignes":
-            big = f'<div class="bignum">{int(s.get("n") or i - 1):02d}</div>' if kind == "point" else '<div class="sub">Le contexte</div>'
+            big = f'<div class="bignum">{int(s.get("n") or i - 1):02d}</div>' if kind == "point" else f'<div class="sub">{L["context"]}</div>'
             inner = (f'{big}<h2 class="fit"><span>{_hl(s.get("title"))}</span></h2><div class="rule"></div>'
                      f'<div class="body fit">{_hl(s.get("body"))}</div>{q}')
         else:
@@ -885,7 +892,8 @@ def render(brand, ep: Path, content: dict, styles: list[str], portraits_: dict |
            "guest_img": _uri((portraits_ or {}).get("guest")), "decor": content.get("decor", True),
            "icons_dir": brand.assets_dir / "icons", "logos_dir": brand.assets_dir / "logos",
            "thumb": _uri(ep / "miniatures" / "miniature_finale.jpg") if cta.get("thumbnail", True) and (ep / "miniatures" / "miniature_finale.jpg").exists() else "",
-           "logo_white": _logo_svg(logo_svg, "#FFFFFF"), "logo_dark": _logo_svg(logo_svg, "#151D53")}
+           "logo_white": _logo_svg(logo_svg, "#FFFFFF"), "logo_dark": _logo_svg(logo_svg, "#151D53"),
+           "L": LABELS.get(content.get("lang", "fr"), LABELS["fr"])}
     root = out_root or ep / "carrousel"
     result = {}
     for style in styles:
