@@ -597,5 +597,22 @@ def test_livraison_fait_des_liens_pas_des_copies():
     assert src.exists()
 
 
+def test_reecoute_ne_remplace_jamais_un_mot_de_sens():
+    """30/11/2026, teaser E24 : la réécoute de contrôle entendait « Il n'y a » et remplaçait « Une IA, » de la
+    transcription : « Une IA, absolument pas » s'affichait « Il n'y a absolument pas » (Arthur : « crée un système qui
+    vérifie le sens des trucs que tu écris »). La réécoute peut ajouter ou retirer des petits mots, jamais remplacer un mot
+    de sens ; le contrôle du sens (`sense_check`, relecteur Claude) attrape le reste."""
+    from clipper.caption_check import reconcile
+    mk = lambda txt, t0: [{"w": w, "s": t0 + 0.3 * k, "e": t0 + 0.3 * k + 0.25} for k, w in enumerate(txt.split())]
+    caps = mk("dans sa vie personnelle. Une IA, absolument pas.", 0.0)
+    heard = [dict(w, n=w["w"].lower().strip(".,")) for w in mk("dans sa vie personnelle. Il n'y a absolument pas.", 0.0)]
+    out, notes = reconcile(caps, heard)
+    assert " ".join(w["w"] for w in out) == "dans sa vie personnelle. Une IA, absolument pas.", (out, notes)
+    # un petit mot que la transcription a « nettoyé » reste ajouté
+    heard2 = [dict(w, n=w["w"].lower().strip(".,")) for w in mk("dans sa vie personnelle. Une IA, en fait, absolument pas.", 0.0)]
+    out2, _ = reconcile(caps, heard2)
+    assert "fait," in " ".join(w["w"] for w in out2), out2
+
+
 if __name__ == "__main__":
     sys.exit(main())

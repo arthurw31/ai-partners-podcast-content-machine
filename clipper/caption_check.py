@@ -78,6 +78,12 @@ def heard_words(media: Path, dur: float, cfg=None, cache: Path | None = None) ->
     return both
 
 
+# petits mots que la transcription normale « nettoie » et que l'écoute peut ajouter ou remplacer sans changer le sens
+SMALL = {"c'est", "cest", "c", "est", "en", "fait", "et", "donc", "alors", "bah", "ben", "bon", "ouais", "oui", "mais",
+         "puis", "voila", "voilà", "quoi", "euh", "hein", "la", "là", "le", "les", "de", "du", "des", "un", "une", "a", "à",
+         "que", "qui", "je", "tu", "on", "il", "elle", "y", "ça", "ca", "pas", "ne", "n", "l", "d", "j", "s", "t", "qu"}
+
+
 def reconcile(caps: list[dict], heard: list[dict], bounds: list[float] | None = None,
               edge: float = 0.4) -> tuple[list[dict], list[str]]:
     """Sous-titres (mots {w, s, e}) corrigés d'après ce qui est entendu ; renvoie (mots, notes).
@@ -111,6 +117,23 @@ def reconcile(caps: list[dict], heard: list[dict], bounds: list[float] | None = 
             for h in heard[j1:j2]:
                 same = next((c for c in caps[i1:i2] if difflib.SequenceMatcher(None, _norm(c["w"]), h["n"]).ratio() >= 0.8), None)
                 block.append({"w": same["w"] if same else h["w"], "s": h["s"], "e": h["e"]})
+            # Un mot PORTEUR DE SENS de la transcription que l'écoute n'entend pas (ni rien qui lui ressemble) : c'est l'écoute
+            # qui se trompe, pas la transcription (E24, 30/11/2026, teaser : « Une IA, absolument pas » devenu « Il n'y a
+            # absolument pas » ; Arthur : « crée un système qui vérifie le sens »). La réécoute peut AJOUTER des petits mots
+            # oubliés ou en retirer, jamais remplacer un mot de sens par un autre.
+            lost = [c for c in caps[i1:i2] if _norm(c["w"]) not in SMALL and len(_norm(c["w"])) >= 2
+                    and not any(h["n"] not in SMALL and difflib.SequenceMatcher(None, _norm(c["w"]), h["n"]).ratio() >= 0.7
+                                for h in heard[j1:j2])]
+            if lost and i2 > i1 and j2 > j1:
+                a_, b_ = heard[j1]["s"], heard[j2 - 1]["e"]
+                n_ = i2 - i1
+                kept = [{"w": c["w"], "s": round(a_ + (b_ - a_) * k / n_, 3), "e": round(a_ + (b_ - a_) * (k + 1) / n_, 3)}
+                        for k, c in enumerate(caps[i1:i2])]
+                notes.append(f"= « {' '.join(c['w'] for c in caps[i1:i2])} » gardé (l'écoute entend « "
+                             f"{' '.join(x['w'] for x in block)} », mot(s) de sens absent(s) : {' '.join(c['w'] for c in lost)})"
+                             f" à {a_:.2f} s")
+                out += kept
+                continue
             notes.append(f"~ « {' '.join(c['w'] for c in caps[i1:i2])} » -> « {' '.join(x['w'] for x in block)} »"
                          f" à {block[0]['s']:.2f} s")
             out += block
@@ -165,6 +188,9 @@ def missing(caps: list[dict], heard: list[dict]) -> list[str]:
     miss = []
     for op, i1, i2, j1, j2 in difflib.SequenceMatcher(None, ca, he, autojunk=False).get_opcodes():
         if op == "insert" or (op == "replace" and j2 - j1 > i2 - i1):
+            # écoute contredite par un mot de sens gardé (règle de `reconcile`, 30/11/2026) : pas un mot oublié
+            if op == "replace" and any(_norm(c["w"]) not in SMALL and len(_norm(c["w"])) >= 2 for c in caps[i1:i2]):
+                continue
             miss.append(" ".join(w["w"] for w in heard[j1:j2]))
     return miss
 
@@ -189,3 +215,42 @@ def pick_keywords(text: str, cfg=None) -> list[str]:
         return []
     low = text.lower()
     return [k for k in kws if k.lower() in low]
+
+
+SENSE_PROMPT = """Tu relis les SOUS-TITRES d'une vidéo (extrait de podcast en français) avant publication. On te donne :
+REFERENCE = la transcription soignée du même passage (fiable sur le sens, elle peut omettre des « euh », « en fait ») ;
+SOUS-TITRES = le texte qui sera affiché.
+Signale UNIQUEMENT les erreurs qui faussent le sens ou rendent une phrase absurde : mot remplacé par un autre (« Il n'y a »
+au lieu de « Une IA »), négation inversée, chiffre ou nom propre différent, mot inventé, phrase incompréhensible.
+Ne compte PAS comme erreur : ponctuation, majuscules, « euh » / « en fait » / « donc » ajoutés ou retirés, répétitions
+de la parole orale, mots du tout début ou de la toute fin coupés par le montage.
+Rends UNIQUEMENT un JSON : {"problems": [{"shown": "texte fautif des sous-titres", "should": "texte juste d'après la
+reference", "why": "une phrase"}]} ; liste vide si tout a du sens."""
+
+
+def sense_check(caps: list[dict], reference: list[dict], cfg=None, cache: Path | None = None) -> list[str]:
+    """Contrôle du SENS des sous-titres (Arthur, 30/11/2026 : « crée un système qui vérifie le sens des trucs que tu écris
+    pour pas que ça se reproduise ») : un modèle relit le texte affiché à côté de la transcription d'origine et signale ce
+    qui fausse le sens. Mis en cache (texte identique = pas de nouvel appel). Renvoie des lignes « SENS : … »."""
+    import hashlib
+    shown = " ".join(w["w"] for w in caps).strip()
+    ref = " ".join(w["w"] for w in reference).strip()
+    if not shown:
+        return []
+    key = hashlib.sha1((shown + "||" + ref).encode("utf-8")).hexdigest()
+    if cache and cache.exists():
+        c = json.loads(cache.read_text(encoding="utf-8"))
+        if c.get("key") == key:
+            return c["lines"]
+    try:
+        from .llm import ask_json
+        sel = (cfg.get("selection") if cfg is not None else None) or {}
+        data = ask_json(SENSE_PROMPT, f"REFERENCE :\n{ref}\n\nSOUS-TITRES :\n{shown}", model="claude-sonnet-5",
+                        backend=sel.get("llm_backend", "auto"), max_tokens=1500)
+        lines = [f"SENS : « {x.get('shown', '')} » devrait être « {x.get('should', '')} » ({x.get('why', '')})"
+                 for x in data.get("problems", []) if x.get("shown")]
+    except Exception as e:  # noqa: BLE001 — sans relecteur, on le dit (ATTENTION dans qa), on ne bloque pas
+        return [f"SENS-INDISPONIBLE : {e}"]
+    if cache:
+        cache.write_text(json.dumps({"key": key, "lines": lines}, ensure_ascii=False), encoding="utf-8")
+    return lines

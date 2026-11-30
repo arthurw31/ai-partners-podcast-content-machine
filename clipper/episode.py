@@ -131,7 +131,11 @@ def make_plan(transcript: dict, brand: Brand, out: Path, guest: str = "", compan
 # -------------------------------------------------------------------------------------- 2-3. qui parle + plans
 
 def _refine_boundaries(words: list[dict], reach: int = 3) -> None:
-    """Un changement d'orateur détecté avec 1–2 mots de retard (lissage) est recalé sur le plus grand silence voisin."""
+    """Un changement d'orateur détecté avec 1–2 mots de retard (lissage) est recalé sur le plus grand silence voisin.
+    Qui parle décidé par un micro par personne (`spk_src: micro`) : aucun retard à compenser, rien n'est déplacé (E24 :
+    le plus grand silence voisin était une pause DANS la phrase de Shana -> plan sur Thomas 2 s trop tôt)."""
+    if sum(w.get("spk_src") == "micro" for w in words) > 0.5 * max(1, len(words)):
+        return
     i = 1
     while i < len(words):
         if words[i]["spk"] != words[i - 1]["spk"]:
@@ -715,8 +719,13 @@ def teaser_clip(words: list[dict], plan: dict, guest: str, company: str, wav: Pa
        deux extraits du même orateur qui se suivent ne recommencent pas sur le même cadre (pas de jump cut) ;
     5. mots-clés du script -> `keywords` (en bleu dans les sous-titres)."""
     rng = random.Random(seed)
+    def _raw(x, i):          # teaser écrit à la main : bornes mesurées sur le son, pas recalées sur Whisper
+        s, e = float(x["start"]), float(x["end"])
+        return {"start": s, "end": e, "duration": round(e - s, 3), "tail_silence": 0.1, "role": "teaser", "orig": i,
+                "start_text": x.get("start_text", ""), "end_text": x.get("end_text", "")}
+    pick = _raw if plan.get("locked") else (lambda x, i: _extract(words, x, i))
     main = [dict(e, spk_hint=x.get("speaker", ""), kw=x.get("keywords", []))
-            for i, x in enumerate(plan.get("teaser", [])) if (e := _extract(words, x, i))]
+            for i, x in enumerate(plan.get("teaser", [])) if (e := pick(x, i))]
     backup = [dict(e, spk_hint=x.get("speaker", ""), kw=x.get("keywords", []))
               for i, x in enumerate(plan.get("backup", [])) if (e := _extract(words, x, 100 + i))]
     ext = []
@@ -728,14 +737,19 @@ def teaser_clip(words: list[dict], plan: dict, guest: str, company: str, wav: Pa
             from .verify import snap_extract, trim_edges
             ia = next(i for i, w in enumerate(words) if w["s"] >= x["start"] - 0.05)
             ib = max(i for i, w in enumerate(words) if w["e"] <= x["end"] + 0.05)
-            pieces, notes = snap_extract(words, ia, ib, wav)
+            if plan.get("locked"):        # teaser écrit à la main : bornes gardées, contrôlées ensuite à l'écoute
+                pieces, notes = [dict(start=float(x["start"]), end=float(x["end"]),
+                                      duration=round(float(x["end"]) - float(x["start"]), 3))], []
+            else:
+                pieces, notes = snap_extract(words, ia, ib, wav)
             if notes:
                 console.print(f"  teaser {x['start']:.1f}s : " + " ; ".join(notes))
             if not pieces:
                 continue
-            pieces[0], _ = trim_edges(pieces[0], wav)
-            pieces[-1], _ = trim_edges(pieces[-1], wav)
-            if transcript is not None:   # débit continu : pas de blanc dans un extrait
+            if not plan.get("locked"):
+                pieces[0], _ = trim_edges(pieces[0], wav)
+                pieces[-1], _ = trim_edges(pieces[-1], wav)
+            if transcript is not None and not plan.get("locked"):   # débit continu : pas de blanc dans un extrait
                 tight = []
                 for p in pieces:
                     tight += tighten_segment(p, transcript, wav, min_gap=0.3, keep=0.1, max_silence=0.3, min_cut=0.2)
@@ -748,7 +762,7 @@ def teaser_clip(words: list[dict], plan: dict, guest: str, company: str, wav: Pa
         # exigences par rôle : thèse d'une traite (aucune hésitation gardée), ping-pong / réaction / chute courts
         hesit = wav is not None and any(n.startswith("gardé") for n in (notes or []))
         too_long = {"these": 8.0, "pingpong": 6.0, "reaction": 3.0, "chute": 6.0}.get(role)
-        if (role == "these" and hesit) or (too_long and dur > too_long):
+        if not plan.get("locked") and ((role == "these" and hesit) or (too_long and dur > too_long)):
             console.print(f"  teaser {x['start']:.1f}s : {role} écartée ({'hésitation' if hesit else f'{dur:.1f} s, trop long'})")
             continue
         spk = max(("host", "guest"), key=lambda k: sum(w.get("spk") == k for w in ws))

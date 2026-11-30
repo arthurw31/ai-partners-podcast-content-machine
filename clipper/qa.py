@@ -250,6 +250,13 @@ def qa_short(clip: dict, proj: Path, wav: Path, cfg, fmt: str = "9x16", render: 
     if cc.exists():
         lines = [x for x in cc.read_text(encoding="utf-8").splitlines() if x.strip()]
         left = [x for x in lines if x.startswith("RESTE")]
+        sense = [x for x in lines if x.startswith("SENS :")]
+        if any(x.startswith("SENS-INDISPONIBLE") for x in lines):
+            rows.append((WARN, "sens des sous-titres : relecteur indisponible (relire le texte affiché)"))
+        else:
+            rows.append((FAIL if sense else OK, "sens des sous-titres : " + ("; ".join(x[7:] for x in sense) if sense
+                         else "chaque phrase affichée dit la même chose que l'épisode")))
+        lines = [x for x in lines if not x.startswith("SENS")]
         rows.append((FAIL if left else OK, f"sous-titres : {len(lines) - len(left)} correction(s) d'après l'écoute"
                      + (f", {len(left)} mot(s) entendu(s) non sous-titré(s) : {'; '.join(x[8:] for x in left)}" if left
                         else ", aucun mot entendu oublié")))

@@ -100,8 +100,16 @@ def transcribe(video: Path, out_json: Path, cfg: Cfg, work_dir: Path, force: boo
     model_name = cfg.transcribe.get("model", "large-v3-turbo")
     console.print(f"[bold]Transcription[/bold] · modèle {model_name} · {device}/{compute}")
 
-    wav = extract_audio_wav(video, work_dir / "audio16k.wav")
+    # rushs multicam : le son des caméras peut être muet (E24, 30/11/2026) -> le micro, déjà recalé sur l'image
+    spec = video.with_suffix(".multicam.json")
+    src = video.parent / json.loads(spec.read_text(encoding="utf-8"))["audio"] if spec.exists() else video
+    wav = extract_audio_wav(src, work_dir / "audio16k.wav")
     info = probe(video)
+    # décodé ici (numpy) : le décodeur PyAV de faster-whisper est bloqué par le contrôle des applications Windows
+    import wave
+    import numpy as np
+    with wave.open(str(wav)) as wf:
+        pcm = np.frombuffer(wf.readframes(wf.getnframes()), np.int16).astype(np.float32) / 32768.0
 
     t0 = time.time()
     model = WhisperModel(model_name, device=device, compute_type=compute)
@@ -109,7 +117,7 @@ def transcribe(video: Path, out_json: Path, cfg: Cfg, work_dir: Path, force: boo
     if vocab:
         console.print(f"  vocabulaire donné à Whisper : {', '.join(vocab)}")
     segments_iter, tinfo = model.transcribe(
-        str(wav),
+        pcm,
         language=cfg.get("language") or None,
         beam_size=int(cfg.transcribe.get("beam_size", 5)),
         word_timestamps=True,

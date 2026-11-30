@@ -10,6 +10,9 @@ relu est envoyée au relecteur : garder chaque section COURTE (c'est ce qui coû
 - Aucun bégaiement ni réaction vide (« super intéressant », « ah ouais ») ; dans une phrase, un « euh » COURT reste (Arthur,
   19/10/2026 : couper chaque « euh » fait saccadé) : seules les hésitations ≥ 1,6 s sont retirées. Ne pas signaler un « euh » court.
 - Volume -16 LUFS ; charte AI Partners (bleu #258AF3, bleu nuit #151D53), jamais d'italique sauf le mot-clé des sous-titres.
+- Chaque phrase des sous-titres a du SENS et dit la même chose que l'épisode (Arthur, 30/11/2026, teaser E24 : « Il n'y a
+  absolument pas » affiché au lieu de « Une IA, absolument pas ») : mot remplacé par un mot proche à l'oreille, négation ou
+  chiffre changé = ÉCHEC.
 
 ## short
 - 25 à 45 s ; l'accroche (bulle-titre) pose une vraie question et le passage y répond ; la fin est une vraie conclusion.

@@ -157,3 +157,29 @@ def turns_from_words(words: list[dict], min_turn: float = 1.2) -> list[dict]:
         else:
             out.append(dict(t))
     return out
+
+
+def refine_with_mics(words: list[dict], host_wav: Path, guest_wav: Path, margin_db: float = 6.0) -> int:
+    """Un micro par personne (E24, 30/11/2026) : chaque mot va à celui dont le micro est nettement plus fort (> `margin_db`
+    sur la durée du mot) ; sinon (les deux parlent, ou mot trop court) l'empreinte vocale décide. Plus fiable que les
+    empreintes aux changements de parole (E24 : 2 à 2,7 s d'erreur à 32:22 et 35:45). Renvoie le nombre de mots corrigés."""
+    def env(path: Path) -> np.ndarray:            # niveau en dB par tranche de 10 ms
+        x = load_audio(path)
+        h = SR // 100
+        n = len(x) // h
+        return 10 * np.log10((x[:n * h].reshape(n, h) ** 2).mean(1) + 1.0)
+    eh, eg = env(host_wav), env(guest_wav)
+    n = min(len(eh), len(eg))
+    changed = 0
+    for w in words:
+        a, b = int(w["s"] * 100), max(int(w["s"] * 100) + 1, int(w["e"] * 100))
+        if a >= n:
+            continue
+        d = float(eh[a:min(b, n)].mean() - eg[a:min(b, n)].mean())
+        if abs(d) < margin_db:
+            continue
+        spk = "host" if d > 0 else "guest"
+        if spk != w.get("spk"):
+            changed += 1
+        w["spk"], w["spk_conf"], w["spk_src"] = spk, 1.0, "micro"
+    return changed

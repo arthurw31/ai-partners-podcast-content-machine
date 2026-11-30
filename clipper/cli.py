@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import shutil
 import sys
 from pathlib import Path
@@ -39,7 +40,19 @@ console = Console()
 
 
 def resolve_input(brand: Brand, given: str) -> Path:
-    """`--input` : chemin complet, ou simple nom de fichier cherché dans EPISODES/<marque>/<épisode>/rushs/."""
+    """`--input` : chemin complet, ou simple nom de fichier cherché dans EPISODES/<marque>/<épisode>/rushs/.
+    Rushs multicam : la cadence des caméras (`fps` de multicam.json) s'applique à toute la marque pour cet épisode."""
+    p = _find_input(brand, given)
+    spec = p.with_suffix(".multicam.json")
+    fps = json.loads(spec.read_text(encoding="utf-8")).get("fps") if spec.exists() else None
+    if fps and int(fps) != int(brand.cfg.get("fps") or 0):
+        os.environ["CLIPPER_EPISODE_FPS"] = str(int(fps))
+        brand.__init__(brand.slug)           # recharge la config avec la cadence de l'épisode
+        console.print(f"[dim]cadence des rushs : {int(fps)} i/s (au lieu de celle de la marque)[/dim]")
+    return p
+
+
+def _find_input(brand: Brand, given: str) -> Path:
     p = Path(given)
     if p.exists():
         return p.resolve()
@@ -965,6 +978,12 @@ def cmd_episode_plan(a: argparse.Namespace) -> None:
         t0 = float(plan["start"]["t"])
         words = diarize(all_words(transcript), spec["audio"], host_ref=(t0, t0 + 15))
         wf.write_text(json.dumps(words, ensure_ascii=False), encoding="utf-8")
+    mics = spec.get("mics") or {}
+    if mics.get("host") and mics.get("guest") and not any(w.get("spk_src") == "micro" for w in words):
+        from .diarize import refine_with_mics      # un micro par personne : il fait foi (E24, 30/11/2026)
+        n = refine_with_mics(words, video.parent / mics["host"], video.parent / mics["guest"])
+        console.print(f"Qui parle : {n} mot(s) réattribué(s) d'après les deux micros")
+        wf.write_text(json.dumps(words, ensure_ascii=False), encoding="utf-8")
     _refine_boundaries(words)
     ranges, notes = keep_ranges(words, plan)
     # reprises après coupe : ni « euh », ni mot répété, ni coupe dans un son, ni long blanc (écoute + énergie du micro)
@@ -975,8 +994,9 @@ def cmd_episode_plan(a: argparse.Namespace) -> None:
     teaser_plan = make_teaser(transcript, words, ranges, brand, ep / "teaser_plan.json", a.guest, a.company, a.host,
                               force=a.force or a.new_teaser)
     from .episode import editorial_order
+    # teaser écrit à la main (`"locked": true` dans teaser_plan.json) : ordre gardé, pas de relecture éditoriale (E24, 30/11/2026)
     teaser = teaser_clip(words, teaser_plan, a.guest, a.company, wav=spec["audio"], transcript=transcript,
-                         editor=lambda ext: editorial_order(ext, brand))
+                         editor=None if teaser_plan.get("locked") else (lambda ext: editorial_order(ext, brand)))
     # blanc trop long en fin d'extrait (> 0,5 s) ramené à 0,35 s après la voix (Arthur, 09/10/2026)
     from .verify import trim_tail
     segs_t = teaser["segments"]
@@ -1040,7 +1060,7 @@ def cmd_episode_render(a: argparse.Namespace) -> None:
     plan["youtube_title"] = episode_title(ep)      # description YouTube : le titre validé par l'équipe (titles --pick)
     words = json.loads((ep / "work" / "diarized_words.json").read_text(encoding="utf-8"))
     teaser = json.loads((ep / "teaser_clip.json").read_text(encoding="utf-8"))
-    proxy, fps = a.proxy, 24
+    proxy, fps = a.proxy, int(brand.cfg.get("fps") or 24)    # = cadence des rushs (E24 : 25 i/s)
     size = (960, 540) if proxy else (1920, 1080)
     work = (ep / "work" / "episode").resolve()
     work.mkdir(parents=True, exist_ok=True)

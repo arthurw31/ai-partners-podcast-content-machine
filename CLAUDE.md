@@ -528,6 +528,23 @@ shorts il faut que la miniature soit validée »)
   3 moments, alors que le fichier E23 contient +0,037 (signe probablement inversé à la mesure manuelle du 06/10 : le
   son des rendus E23 serait ~74 ms en retard sur l'image) — extraits de test `apercus/test_synchro_{A_actuel,B_mesure}.mp4`,
   à trancher par Arthur avant de corriger E23.
+- **E24 (tournage du 18/11/2026, Shana Inch, ElevenLabs ; studio Creatory)** : rushs livrés dans un ZIP + sous-dossier « Caméras
+  (audio à ne pas exploiter) » -> sortir les MP4 au niveau des WAV avant `rushes` (il ne lit pas les sous-dossiers). Nouveautés :
+  (1) **caméras MUETTES** : `audio_delay` ne peut pas se mesurer par le son (`rushes` l'annonce) ; mesuré sur les LÈVRES (mouvement
+  de la bouche de chaque gros plan contre l'énergie de chaque micro, contraste invitée − animateur, 2 fenêtres de 4 min : -1,04 /
+  -1,12 s, pas de dérive) -> le micro a été RECALÉ une fois pour toutes (+1,08 s de silence en tête, `adelay`, 24 bits gardés),
+  `audio_delay: 0`, originaux dans `archives/micro_original/` ; extraits de contrôle `travail/apercus/test_synchro_*.mp4` ;
+  (2) **deux micros séparés** (Track1 = Thomas, Track2 = Shana) + un mixage stéréo (= son principal) : rangés en
+  `<base>_micro_thomas.wav` / `_micro_shana.wav`, déclarés dans `multicam.json` (`"mics": {"host": …, "guest": …}`) :
+  `diarize.refine_with_mics` (appelé par `episode-plan`) donne chaque mot à celui dont le micro est plus fort de > 6 dB, l'empreinte
+  vocale ne décide plus qu'en cas de doute (E24 : 97 % des mots décidés par les micros, 134 corrigés ; `qa --episode` signalait
+  2 changements de parole détectés 2 à 2,7 s trop tôt, plan sur Thomas pendant que Shana finissait) ; empreintes seules gardées dans
+  `archives/diarized_words_empreintes.json`. Pas encore exploité : les « hmm » de l'un par-dessus la voix de l'autre ;
+  (3) **25 i/s** au lieu de 24 : `rushes` écrit `fps` dans `multicam.json`, `cli.resolve_input` l'applique à la marque (shorts, teaser,
+  épisode) via `CLIPPER_EPISODE_FPS` (suivi par les processus fils de `build`) ; (4) `transcribe` lit le micro de `multicam.json`
+  (avant : le son de la vidéo) et décode le WAV en numpy (PyAV de faster-whisper bloqué par le contrôle des applications Windows).
+  Nom de famille absent de l'épisode : donné par Arthur (LinkedIn). Ne jamais lancer un calcul sur un rush pendant `rushes` :
+  un fichier ouvert fait échouer le déplacement (copie de 15 Go restée en double, supprimée après comparaison).
 - Rangement (depuis le 13/10/2026) : `EPISODES/<marque>/<E>_<invité>_<entreprise>/rushs/cameras/{invite_<prénom>,large,animateur_<prénom>}.mp4`,
   `rushs/<E>_<invité>_<entreprise>.wav`,
   `<base>.mp4` = lien dur vers le plan large, `<base>.multicam.json` ; planche `rushs/rushes_<E>.jpg` à REGARDER
@@ -646,6 +663,13 @@ les deux personnes (comme les shorts du monteur : un en haut, un en bas) pour mo
   par extrait), coupes toutes les ~2 s (gros plan / large / réaction, `teaser_clip`), sous-titres géants Metropolis
   ExtraBold blanc + mots-clés #258AF3 (section `teaser:` de brand.yaml), fin = **animation AI Partners + logo** (7 s, comme les
   shorts — règle permanente d'Arthur, 09/10/2026, retour de Mohamed ; avant : carte floutée + invité + entreprise).
+- **Teaser écrit à la main : `"locked": true` dans `teaser_plan.json`** (E24, 30/11/2026 : deux teasers automatiques ratés, l'un
+  ouvrait sur la conclusion d'une idée, l'autre finissait en suspens et l'ordre éditorial avait écarté les bons échanges) : les
+  bornes données sont gardées telles quelles (ni `_extract`, ni `snap_extract`, ni `trim_edges`, ni `tighten`, ni limite de durée par
+  rôle) et l'ordre du script est conservé (pas d'`editorial_order`). Bornes à poser sur les SILENCES du micro (énergie par tranches de
+  20 ms), pas sur les horodatages de Whisper (« 50 % » situé 0,6 s trop tard sur E24) ; puis relire « ce qu'on entend » dans
+  `episode_plan.md`. Les règles de `snap_extract` refusent un ping-pong où la réplique de l'autre suit sans pause (« un an et demi tu
+  dis ? » / « on était à une valo de 11 milliards… ») : c'est le cas où écrire le teaser à la main.
 - Mots-clés en expressions (« 3000 agents ») : `captions.group_words` les découpe en mots (petits mots exclus).
 - Exigences : thèse sans hésitation, ping-pong indissociable (question + SA réponse), chute ≤ 6 s ; extraits
   écartés -> réserve courte et propre ; puis `editorial_order` (LLM, `EDITOR_PROMPT`) recompose l'ordre final à
@@ -1003,6 +1027,17 @@ mots des fois, faudrait une sorte de boucle de double check »)
   communs (noms propres) ; mot sous-titré non entendu au début, à la fin ou à ±0,4 s d'un raccord -> retiré. Contrôle
   final `missing` : rapport `clips/<clip>/captions_check.txt` (+ ajouts, - retraits, RESTE = écart non résolu).
 - Coût ≈ 2 écoutes de la durée du clip (~1 min pour 40 s), mises en cache (`heard_words.json`).
+- **Le sens avant tout** (Arthur, 30/11/2026, teaser E24 : « les sous-titres écrivent "il n'y a absolument pas" au lieu de "une IA
+  absolument pas", crée un système qui vérifie le sens des trucs que tu écris pour pas que ça se reproduise ») : la transcription
+  était juste, c'est la réécoute qui avait mal entendu deux fois et REMPLACÉ « Une IA, » (bloc « ~ » de `reconcile`). Deux couches :
+  (1) `reconcile` ne remplace plus jamais un mot de sens de la transcription (hors `caption_check.SMALL` : petits mots, « en fait »,
+  « c'est »…) par un mot entendu qui ne lui ressemble pas : le bloc est gardé tel quel (ligne « = … gardé » dans
+  `captions_check.txt`) ; l'écoute peut toujours AJOUTER les petits mots oubliés ou retirer un bout de phrase voisine ;
+  (2) `caption_check.sense_check` : Claude Sonnet relit le texte AFFICHÉ à côté de la transcription d'origine et signale ce qui
+  fausse le sens (mot remplacé, négation, chiffre, nom propre, phrase absurde), en ignorant « euh », « en fait », ponctuation ;
+  lignes « SENS : … » dans `captions_check.txt` -> `qa` ÉCHEC « sens des sous-titres » (boucle « à corriger ») ; mis en cache
+  (`sense_check.json`, ~2 k tokens, ~0,01 $ par clip) ; `captions.sense_check: false` pour le couper. Test
+  `test_reecoute_ne_remplace_jamais_un_mot_de_sens`.
 
 ## « Euh » et blancs : `tighten` (demande d'Arthur, 07/10/2026 : « enlève les euh, sans couper trop, pas saccadé »)
 

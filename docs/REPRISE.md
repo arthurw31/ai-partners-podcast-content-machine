@@ -1,3 +1,20 @@
+# E24 ElevenLabs (Shana Inch) : où on en est (30/11/2026, soir)
+
+Base : `EPISODES/ai-corner/E24_shana-inch_elevenlabs/`, `--input E24_shana-inch_elevenlabs.mp4`, options d'épisode :
+`--guest "Shana Inch" --company "ElevenLabs" --host "Thomas Spitz (CEO AI Partners)" --host-side left`.
+
+- Fait : rushs rangés (micro recalé de +1,08 s sur les lèvres, 25 i/s, deux micros séparés déclarés dans `multicam.json`),
+  transcription, 10 passages (`travail/candidates.md`), 5 titres (`titres/propositions.md`), 3 angles de carrousel
+  (`carrousel/angles.md`), mail de Thomas (titre et miniature provisoires), teaser écrit à la main (`teaser_plan.json`,
+  `"locked": true`, 27 s), aperçu 540p de l'épisode VALIDÉ par Arthur le 30/11, logo ElevenLabs dans `assets/guests/`.
+- **À relancer demain** (Arthur a éteint le PC pendant le rendu) : `python -m clipper episode-render --brand ai-corner --input
+  E24_shana-inch_elevenlabs.mp4 <options d'épisode>` (sans `--proxy`), ≈ 1 h 30 avec les versions YouTube 1440p et Spotify ;
+  puis regarder `qa/episode.md` et la planche d'images, et donner le fichier 1440p.
+- En attente de l'équipe : 4 shorts (message Slack envoyé par Arthur), 1 titre, 1 angle de carrousel ; confirmer avec
+  ElevenLabs que Revolut et Talos Digital peuvent être cités (short 1, titre 2, carrousel 2, carte 01 du mail).
+- À faire au prochain épisode ou dès que possible : brancher la miniature de short (design E) en 1re image ; schéma GitHub
+  (`docs/v2/process.js`) : ajouter le contrôle du sens des sous-titres et l'attribution « qui parle » par deux micros.
+
 # E22 Mendo : les 5 shorts sont FINIS (21/10/2026)
 
 Rendus 1080p 24 i/s, outro collée, posts LinkedIn rédigés, tout rangé dans `EPISODES/ai-corner/E22_quentin-amaudry_mendo/LIVRABLES/2_shorts/short_N/` (vidéo + 3 textes par short).

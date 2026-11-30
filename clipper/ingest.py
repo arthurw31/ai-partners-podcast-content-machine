@@ -255,6 +255,16 @@ def ingest(brand, src: Path, episode: str, guest: str, company: str, host_file: 
         roles = {"wide": roles["wide"], "host": h, "guest": others[0]}
         detail["sure"] = True
     delay, peak = audio_delay(roles["wide"], mic, at=min(600.0, dur * 0.3))
+    if peak < 1e-6:                      # E24 (30/11/2026) : caméras muettes, « audio à ne pas exploiter »
+        console.print("[yellow]Son des caméras muet : décalage du micro NON mesuré (0 s écrit). À mesurer sur les lèvres "
+                      "et à appliquer au WAV avant la transcription (voir CLAUDE.md, « Rushs déposés »).[/yellow]")
+    rate = subprocess.run([FFPROBE, "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=r_frame_rate",
+                           "-of", "csv=p=0", str(roles["wide"])], capture_output=True, text=True).stdout.strip()
+    try:
+        num, den = (rate.split("/") + ["1"])[:2]
+        cam_fps = round(float(num) / float(den))
+    except ValueError:
+        cam_fps = None
     host_name = ((brand.cfg.get("publication") or {}).get("host_name")
                  or (brand.cfg.get("posts") or {}).get("host_name") or "animateur")
     g_first, h_first = slugify(guest.split()[0] if guest else "invite", 20), slugify(host_name.split()[0], 20)
@@ -286,7 +296,7 @@ def ingest(brand, src: Path, episode: str, guest: str, company: str, host_file: 
             master.symlink_to(rush_dir / names["wide"])
     spec = {"cams": {r: f"cameras/{names[r]}" for r in ("host", "guest", "wide")},
             "audio": wav.name, "audio_delay": round(delay, 3), "lead": 0.15, "min_shot": 2.0,
-            "host_side": detail.get("host_side", host_side)}
+            "host_side": detail.get("host_side", host_side), **({"fps": cam_fps} if cam_fps else {})}
     (ep_dir / f"{base}.multicam.json").write_text(json.dumps(spec, indent=2), encoding="utf-8")
     plan["input"] = master.name
     return plan

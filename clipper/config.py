@@ -92,6 +92,13 @@ class Brand:
         preset = _load_yaml(CONFIG_DIR / "presets" / f"{preset_name}.yaml")
         merged = deep_merge(deep_merge(defaults, preset), brand)
         merged.setdefault("montage", {})["preset"] = preset_name
+        # cadence des rushs de l'épisode ouvert (`fps` de multicam.json, posé par cli.resolve_input) : E24 = 25 i/s,
+        # E22/E23 = 24 i/s ; par variable d'environnement pour suivre les processus fils de `build` (spawn Windows)
+        ep_fps = os.environ.get("CLIPPER_EPISODE_FPS")
+        if ep_fps:
+            merged["fps"] = int(ep_fps)
+            if isinstance(merged.get("teaser"), dict):
+                merged["teaser"]["fps"] = int(ep_fps)
         self.cfg = Cfg(merged)
 
         gl = self.dir / "guidelines.md"

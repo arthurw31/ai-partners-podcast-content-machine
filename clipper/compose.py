@@ -641,6 +641,7 @@ def build_clip(brand: Brand, source: Path, transcript: dict, clip: dict, episode
     if cfg.captions.get("double_check", True) and src_clip.exists():
         from .caption_check import heard_words, missing, reconcile
         heard = heard_words(src_clip, D_speech, cfg, proj / "heard_words.json")
+        ref_words = [dict(w) for w in words_rel]          # transcription d'origine : référence du contrôle de sens
         words_rel, cnotes = reconcile(words_rel, heard, bounds=[0.0, *junctions, D_speech])
         from .caption_check import realign
         words_rel, rnotes = realign(words_rel, src_clip, [*junctions, D_speech])
@@ -654,7 +655,12 @@ def build_clip(brand: Brand, source: Path, transcript: dict, clip: dict, episode
                 words_rel[k] = dict(words_rel[k], s=round(words_rel[k - 1]["s"] + 0.04, 3))
                 words_rel[k]["e"] = max(words_rel[k]["e"], words_rel[k]["s"] + 0.05)
         left = missing(words_rel, heard)
-        report = cnotes + [f"RESTE : {m}" for m in left]
+        from .caption_check import sense_check
+        sense = (sense_check(words_rel, _apply_fixes(ref_words, quiet=True), cfg, proj / "sense_check.json")
+                 if cfg.captions.get("sense_check", True) else [])
+        if sense:
+            console.print(f"  [yellow]sous-titres : {len(sense)} problème(s) de sens[/yellow]")
+        report = cnotes + [f"RESTE : {m}" for m in left] + sense
         (proj / "captions_check.txt").write_text("".join(f"{x}\n" for x in report), encoding="utf-8")
         console.print(f"  sous-titres : {len(cnotes)} correction(s) d'après l'écoute"
                       + (f", [yellow]{len(left)} écart(s) restant(s)[/yellow]" if left else ", aucun mot entendu oublié"))
