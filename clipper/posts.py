@@ -65,6 +65,13 @@ Règles absolues :
   Son `linkedin_post` (anglais, page AI PARTNERS) suit la forme « Post LinkedIn AI PARTNERS du TEASER » du brief (annonce du
   nouvel épisode, ≈ 300 mots, « We cover: » et 6 puces ▪️ couvrant tout l'épisode, « The core idea: »), pas la méthode d'un
   short (Arthur, 02/12/2026).
+  Le teaser a en plus DEUX posts proposés à l'invité (Arthur, 02/12/2026, modèle « Communication AI Corner ») :
+  `linkedin_company_en` = le post LinkedIn de L'ENTREPRISE INVITÉE en ANGLAIS, à sa voix (« our GTM Director, <Invité>, joins
+  Thomas Spitz… », 4 puces ▪️ de faits dits dans l'épisode, la conviction, « Thank you to AI PARTNERS and Thomas Spitz for
+  hosting this conversation. », « 🎧 Watch the full episode on YouTube or listen on Spotify and Ausha. Links in the comments 👇 »),
+  et `linkedin_guest_fr` = le post LinkedIn de L'INVITÉ en FRANÇAIS, à la 1re personne, court (question d'accroche, « J'ai eu le
+  plaisir d'échanger avec Thomas Spitz dans AI Corner, le podcast d'AI PARTNERS… », le programme en une phrase, « Ma conviction : … »,
+  remerciement, « 🎧 Retrouvez l'épisode sur YouTube, Spotify et Ausha. Liens en commentaires 👇 ») ; modèles dans le brief.
 - Si une URL d'épisode est fournie, elle apparaît en clair dans le CTA des deux posts LinkedIn ; sinon applique la consigne du brief
   (« lien en commentaire » ou équivalent). Ne fabrique jamais d'URL.
 - Les sauts de ligne sont des `\\n` dans la chaîne JSON.
@@ -185,6 +192,10 @@ def write_posts(brand: Brand, ep: Path, clips: dict, transcript: dict, episode_u
             continue
         for k in TEXT_KEYS:
             c[k] = str(p.get(k, "")).strip()
+        if int(c["index"]) == 99:            # teaser : posts proposés à l'entreprise invitée et à l'invité (02/12/2026)
+            for k in TEASER_GUEST_KEYS:
+                if str(p.get(k, "")).strip():
+                    c[k] = str(p[k]).strip()
         c.pop("short_description", None)       # ancien champ (hashtags), remplacé par social_post_fr
         c["post_variant"] = str(p.get("variant", ""))
     _add_contact(todo, pub)
@@ -198,7 +209,8 @@ def write_posts(brand: Brand, ep: Path, clips: dict, transcript: dict, episode_u
     return clips
 
 
-TEXT_KEYS = ("linkedin_post", "linkedin_thomas_fr", "social_post_fr")   # page AI Partners (EN), profil de Thomas (FR), réseaux (FR)
+TEXT_KEYS = ("linkedin_post", "linkedin_thomas_fr", "social_post_fr")
+TEASER_GUEST_KEYS = ("linkedin_company_en", "linkedin_guest_fr")   # teaser seulement : posts proposés à l'invité   # page AI Partners (EN), profil de Thomas (FR), réseaux (FR)
 LEGACY_FR = "linkedin_post_fr"   # ancien « même post en français » (avant le 19/11/2026), gardé pour les épisodes déjà livrés
 DASH = "\u2014\u2013"                                                    # tiret cadratin et demi-cadratin : interdits
 

@@ -322,6 +322,62 @@ The core idea: AI transformation is no longer a tech transformation. It's a huma
 
 👉 Watch the full episode with Nicolas Comestaz on the AI PARTNERS YouTube channel, or listen on Spotify and Ausha. Links in the comments 👇
 
+## Posts proposés à l'invité avec le TEASER (Arthur, 02/12/2026 : « celui de l'invité et celui de l'entreprise de l'invité »)
+
+Deux posts de plus, rangés dans le dossier `6_pour_validation_invite` que l'équipe partage à l'invité : l'invité les publie tels quels
+ou les adapte. Ils ne citent que des faits dits dans l'épisode.
+- **Post de l'ENTREPRISE INVITÉE, en anglais** (`linkedin_company_en`), voix de l'entreprise (« our GTM Director ») : question
+  d'accroche, un chiffre de l'entreprise dit dans l'épisode, la nuance, « In the latest episode of AI Corner by AI PARTNERS, our <rôle>,
+  <Invité>, joins Thomas Spitz to explore… », « they discuss: » + 4 puces ▪️, la conviction, remerciement à AI PARTNERS et Thomas
+  Spitz, « 🎧 Watch the full episode on YouTube or listen on Spotify and Ausha. Links in the comments 👇 ».
+- **Post de l'INVITÉ, en français**, à la 1re personne (`linkedin_guest_fr`), court : question d'accroche, « J'ai eu le plaisir
+  d'échanger avec Thomas Spitz dans AI Corner, le podcast d'AI PARTNERS, sur… », le programme en une phrase, « Ma conviction : … »,
+  remerciement, « 🎧 Retrouvez l'épisode sur YouTube, Spotify et Ausha. Liens en commentaires 👇 ».
+
+### Post de l'entreprise invitée de référence (E24, ElevenLabs)
+
+What does the future of customer service sound like? 🎙️
+
+With more than 15 million calls handled every week through ElevenLabs, voice AI is already transforming how businesses interact with their customers.
+
+But delivering a great customer experience isn't just about making AI sound human. It's about knowing when to automate and when human interaction matters most.
+
+In the latest episode of AI Corner by AI PARTNERS, our GTM Director, Shana Inch, joins Thomas Spitz to explore how conversational AI is reshaping customer service.
+
+From real-world applications to the challenges of deploying voice agents at scale, they discuss:
+
+▪️ How Revolut reduced resolution times from around 40 minutes to just 5.
+
+▪️ How Talos Digital uses voice AI to train customer service teams, with over 90,000 simulated conversations.
+
+▪️ How businesses can design, deploy and evaluate effective voice agents.
+
+▪️ Where human interaction remains essential, even as AI capabilities advance.
+
+The opportunity isn't to replace human conversations, but to make every conversation more valuable, for businesses, their teams and their customers.
+
+Thank you to AI PARTNERS and Thomas Spitz for hosting this conversation.
+
+🎧 Watch the full episode on YouTube or listen on Spotify and Ausha.
+
+Links in the comments 👇
+
+### Post de l'invité de référence (E24, Shana Inch)
+
+L'IA vocale peut-elle transformer la relation client sans la déshumaniser ? 🎙️
+
+J'ai eu le plaisir d'échanger avec Thomas Spitz dans AI Corner, le podcast d'AI PARTNERS, sur les opportunités et les défis de l'IA vocale dans la relation client.
+
+Au programme : des cas d'usage concrets, les bonnes pratiques pour déployer des agents vocaux et les situations où l'humain reste indispensable.
+
+Ma conviction : l'IA vocale ne doit pas remplacer l'humain, mais lui permettre de se concentrer sur les interactions où il apporte le plus de valeur.
+
+Merci à Thomas et à l'équipe d'AI PARTNERS pour cette invitation !
+
+🎧 Retrouvez l'épisode sur YouTube, Spotify et Ausha.
+
+Liens en commentaires 👇
+
 ## Autres formats (uniquement si on le demande explicitement)
 
 Annonce d'un nouvel épisode (« New AI Corner episode with <Entreprise> is now live 🎙️ » + « We cover: » et

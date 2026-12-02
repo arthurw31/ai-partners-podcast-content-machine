@@ -10,6 +10,8 @@ finales de chaque livrable, pour qu'on n'ait plus qu'à le copier dans le Drive 
     3_carrousel_linkedin/    carrousel.pdf · slides/ · post_linkedin.md
     4_newsletter/            email.html · email.txt · objet.txt · apercu.png · images/
     5_teaser/                teaser .mp4
+    6_pour_validation_invite/  À PARTAGER À L'INVITÉ (lien du dossier Drive) : épisode, teaser, shorts et posts de communication,
+                             nommés pour lui (Arthur, 02/12/2026 : « tous les éléments à envoyer à l'invité pour qu'ils checkent »)
 
 Le pipeline n'écrit JAMAIS dans LIVRABLES : seule cette commande le fait, à partir de travail/. Chaque élément est contrôlé
 (QA OK, miniature et titre validés par l'équipe, carrousel / newsletter / posts plus récents que les choix dont ils
@@ -54,6 +56,97 @@ def _copy(src: Path, dst: Path, done: list) -> None:
             shutil.copy2(src, tmp)
         os.replace(tmp, dst)
     done.append(dst)
+
+
+GUEST_DIR = "6_pour_validation_invite"
+
+
+def _name(s: str) -> str:
+    """Nom lisible dans un nom de fichier (« Shana Inch » -> « Shana_Inch »), casse gardée."""
+    return re.sub(r"[^\w-]+", "_", s, flags=re.UNICODE).strip("_") or "x"
+
+
+def _guest_folder(work: Path, out: Path, done: list, clips: dict, title: dict, stem: str) -> list:
+    """Dossier à partager à l'invité : ses vidéos et les 4 posts de communication (modèle « Communication AI Corner » de l'équipe :
+    post de l'entreprise invitée EN, post de l'invité FR, post AI PARTNERS EN, post de Thomas FR), en .docx + un .txt par post."""
+    rows = []
+    g = out / GUEST_DIR
+    guest, company = clips.get("guest") or "l'invité", clips.get("company") or "l'entreprise"
+    num = stem.split("_")[0]
+    yt = title.get("youtube") or num
+    # 1. épisode complet (+ sa miniature), 2. teaser, 3. shorts : les MÊMES fichiers que dans les dossiers 1, 2 et 5 (liens durs)
+    ep = sorted((work / "episode").glob("*_episode.mp4")) if (work / "episode").exists() else []
+    if ep:
+        _copy(ep[0], g / "1_Episode_complet" / f"AI_Corner_{num}_episode_complet.mp4", done)
+        mini = work / "miniatures" / "miniature_finale.jpg"
+        if mini.exists():
+            _copy(mini, g / "1_Episode_complet" / f"AI_Corner_{num}_miniature_YouTube.jpg", done)
+    tz = work / "renders" / "teaser.mp4"
+    if tz.exists():
+        _copy(tz, g / "2_Teaser" / f"AI_Corner_{num}_teaser.mp4", done)
+    n_sh = 0
+    for c in clips.get("clips", []):
+        n = int(c["index"])
+        found = sorted((work / "livrables").glob(f"clip_{n:02d}_*_9x16.mp4")) if (work / "livrables").exists() else []
+        if found:
+            n_sh += 1
+            _copy(found[0], g / "3_Shorts" / f"Short_{n}_{_slug(c.get('hook_title') or c.get('title', ''), 45)}.mp4", done)
+    # 4. posts de communication
+    tj = work / "teaser_clip.json"
+    tc = json.loads(tj.read_text(encoding="utf-8")) if tj.exists() else {}
+    rel = clips.get("release") or {}
+    posts = [(f"Post {company} (anglais)", "linkedin_company_en", f"1_Post_LinkedIn_{_name(company)}_EN"),
+             (f"Post {guest} (français)", "linkedin_guest_fr", f"2_Post_LinkedIn_{_name(guest)}_FR"),
+             ("Post AI PARTNERS (anglais)", "linkedin_post", "3_Post_LinkedIn_AI_PARTNERS_EN"),
+             ("Post Thomas Spitz (français)", "linkedin_thomas_fr", "4_Post_LinkedIn_Thomas_Spitz_FR")]
+    have = [(lab, k, f) for lab, k, f in posts if (tc.get(k) or "").strip()]
+    pd = g / "4_Posts_de_communication"
+    for lab, k, f in have:
+        p = pd / f"{f}.txt"
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(tc[k].strip() + "\n", encoding="utf-8")
+        done.append(p)
+    if have:
+        try:
+            from docx import Document
+            from docx.shared import Pt
+            d = Document()
+            d.add_heading("Communication AI Corner", 0)
+            d.add_paragraph(f"{company} - {guest}").runs[0].bold = True
+            for lab, val in (("Titre", yt), ("Date de sortie", rel.get("date") or "à venir"),
+                             ("Lien YouTube", rel.get("youtube") or clips.get("episode_url") or "à venir"),
+                             ("Lien Ausha", rel.get("ausha") or "à venir"), ("Lien Spotify", rel.get("spotify") or "à venir")):
+                para = d.add_paragraph()
+                para.add_run(f"{lab} : ").bold = True
+                para.add_run(str(val))
+            for lab, k, _f in have:
+                d.add_paragraph("-------------------")
+                d.add_heading(lab, level=2)
+                for block in tc[k].strip().split("\n"):
+                    para = d.add_paragraph(block)
+                    para.paragraph_format.space_after = Pt(2)
+            p = pd / f"Communication_AI_Corner_{num}.docx"
+            d.save(p)
+            done.append(p)
+        except ImportError:
+            pass
+    lisez = g / "LISEZ-MOI.txt"
+    lisez.parent.mkdir(parents=True, exist_ok=True)
+    lisez.write_text("\n".join([
+        f"AI Corner {num} avec {guest} ({company}) : éléments à valider", "",
+        f"Bonjour, voici les contenus de l'épisode « {yt} » avant leur publication.",
+        "Merci de nous dire si tout vous convient, ou ce que vous souhaitez modifier.", "",
+        "1_Episode_complet : l'épisode tel qu'il sera publié sur YouTube, et sa miniature.",
+        "2_Teaser : la bande-annonce de l'épisode.",
+        f"3_Shorts : les {n_sh} extraits courts (format vertical) publiés sur LinkedIn, Instagram, TikTok et YouTube Shorts.",
+        "4_Posts_de_communication : les textes des posts LinkedIn (le document Word les réunit tous, un fichier texte par post).",
+        f"   Les posts {company} et {guest} vous sont proposés : libre à vous de les publier tels quels ou de les adapter.",
+        "", f"Date de sortie prévue : {rel.get('date') or 'à venir'}"]) + "\n", encoding="utf-8")
+    done.append(lisez)
+    missing = [lab for lab, k, _f in posts if (lab, k, _f) not in have]
+    rows.append((OK if ep and tz.exists() and n_sh and not missing else WARN, "dossier pour l'invité (6)",
+                 f"épisode, teaser, {n_sh} shorts, {len(have)} posts" + (" ; manque : " + ", ".join(missing) if missing else "")))
+    return rows
 
 
 def _slug(s: str, n: int = 50) -> str:
@@ -220,6 +313,10 @@ def build(brand, video: Path, work: Path) -> tuple[Path, list[tuple[str, str, st
             done.append(f)
         rows.append((OK if len(have_t) == 3 else MISSING, "textes du teaser (LinkedIn de Thomas FR, LinkedIn AI PARTNERS EN, Instagram / YouTube)",
                      "à jour" if len(have_t) == 3 else "pas encore rédigés (`posts --force`)"))
+
+    # ---- 6. dossier à partager à l'invité pour validation (Arthur, 02/12/2026 : « un 6e dossier avec tous les éléments à envoyer
+    # à l'invité pour qu'ils checkent que tout est bon ; classe bien avec des noms de dossier compréhensibles pour l'invité »)
+    rows.extend(_guest_folder(work, out, done, clips, title, stem))
 
     # ---- ménage : ce qui n'est plus un livrable actuel (copies seulement)
     keep = {p.resolve() for p in done}
