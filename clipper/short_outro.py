@@ -45,8 +45,9 @@ html, body {{ width: 1080px; height: 1920px; overflow: hidden; background: #000;
   text-shadow: 0 0 10px rgba(0,0,0,.5), 0 4px 30px rgba(0,0,0,.45); }}
 .card {{ position: absolute; left: {tx}px; width: {tw}px; height: {th}px; border-radius: 28px; overflow: hidden; box-shadow: 0 24px 70px rgba(0,0,0,.6); }}
 .card img {{ width: 100%; height: 100%; display: block; }}
-.play {{ position: absolute; left: 50%; top: 50%; width: 124px; height: 124px; margin: -62px 0 0 -62px; border-radius: 50%; background: rgba(255,255,255,.93); }}
-.play::after {{ content: ""; position: absolute; left: 48px; top: 31px; border-left: 52px solid #258AF3; border-top: 31px solid transparent; border-bottom: 31px solid transparent; }}
+/* bouton lecture dans le coin bas droit : au centre il cachait le titre des miniatures « texte au centre » (E24, 02/12/2026) */
+.play {{ position: absolute; right: 26px; bottom: 34px; width: 96px; height: 96px; border-radius: 50%; background: rgba(255,255,255,.95); box-shadow: 0 6px 18px rgba(0,0,0,.35); }}
+.play::after {{ content: ""; position: absolute; left: 37px; top: 24px; border-left: 40px solid #258AF3; border-top: 24px solid transparent; border-bottom: 24px solid transparent; }}
 .track {{ position: absolute; left: 18px; right: 18px; bottom: 12px; height: 10px; border-radius: 5px; background: rgba(255,255,255,.35); }}
 .fill {{ position: absolute; left: 0; top: 0; height: 100%; width: 100%; border-radius: 5px; background: #258AF3; transform-origin: left center; }}
 .btn {{ position: absolute; left: 50%; height: 96px; padding: 0 48px 0 96px; border-radius: 48px; background: #258AF3; white-space: nowrap;
@@ -177,6 +178,37 @@ def _pix_fmt(f: Path) -> str:
     return r.stdout.strip()
 
 
+def prepend_cover(mp4: Path, cover: Path, crf: int = 10, frames: int = 2) -> Path:
+    """Colle la miniature du short (design E) en TOUTE PREMIÈRE image : les plateformes prennent la 1re image comme vignette
+    par défaut (Arthur, 19/11/2026). `frames` images à la cadence du short, le son décalé d'autant (rien n'est coupé)."""
+    import subprocess
+    fps_s = probe(mp4).get("fps") or 25
+    fps = float(fps_s)
+    st = probe(mp4)
+    w, h = int(st.get("width") or 1080), int(st.get("height") or 1920)
+    dur = frames / fps
+    tmp = mp4.with_name(mp4.stem + "_cover_tmp.mp4")
+    fc = (f"[0:v]scale={w}:{h}:flags=lanczos,setsar=1,fps={fps:g},format=yuv420p,trim=end_frame={frames}[c];"
+          f"[1:v]setsar=1,format=yuv420p[v];[c][v]concat=n=2:v=1:a=0[vo];"
+          f"[1:a]adelay={int(round(dur * 1000))}:all=1[ao]")
+    subprocess.run([FFMPEG, "-y", "-loglevel", "error", "-loop", "1", "-framerate", f"{fps:g}", "-t", f"{dur + 0.2:.3f}",
+                    "-i", str(cover), "-i", str(mp4), "-filter_complex", fc, "-map", "[vo]", "-map", "[ao]",
+                    "-c:v", "libx264", "-preset", "medium", "-crf", str(crf), "-pix_fmt", "yuv420p", "-profile:v", "high",
+                    "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709",
+                    "-c:a", "aac", "-b:a", "320k", "-movflags", "+faststart", str(tmp)],
+                   check=True, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    tmp.replace(mp4)
+    return mp4
+
+
+def cover_for(ep: Path, short: Path) -> Path | None:
+    """Miniature du short (`travail/miniatures_shorts/short_N_miniature.png`, N = numéro du clip), si elle existe."""
+    import re
+    m = re.match(r"clip_(\d+)_", short.name)
+    p = ep / "miniatures_shorts" / f"short_{int(m.group(1))}_miniature.png" if m else None
+    return p if p and p.exists() else None
+
+
 def apply(brand, ep: Path, video: Path, only: set[int] | None = None, force: bool = False,
           thumb: Path | None = None) -> list[dict]:
     """Outro rendue (si besoin) puis collée à chaque short rendu -> ep/livrables/<short>.mp4 ; rapport par short.
@@ -203,8 +235,13 @@ def apply(brand, ep: Path, video: Path, only: set[int] | None = None, force: boo
         if blk:
             rows.append({"short": s.name, "status": "ÉCHEC", "msg": "écran noir à " + ", ".join(f"{a:.1f}–{b:.1f} s" for a, b in blk)})
             continue
+        cover = cover_for(ep, s)
+        if cover is not None:   # miniature en 1re image (règle du 19/11/2026, branchée le 02/12/2026)
+            prepend_cover(dst, cover, crf=int((brand.cfg.get("short_outro") or {}).get("crf") or 14))
         rows.append({"short": s.name, "status": "OK" if want - 0.8 < got < want + 0.25 else "ATTENTION",
-                     "msg": f"{got:.1f} s (short {float(probe(s)['duration']):.1f} s + outro) -> {folder}/{dst.name}"})
+                     "msg": f"{got:.1f} s (short {float(probe(s)['duration']):.1f} s + outro)"
+                            + (" + miniature en 1re image" if cover is not None else " (PAS de miniature en 1re image : "
+                               "`python -m clipper.lab_miniatures_shorts --episode E<n> --final`)") + f" -> {folder}/{dst.name}"})
     (ep / folder).mkdir(exist_ok=True)
     (ep / folder / "outro.json").write_text(json.dumps({"outro": str(outro), "shorts": rows}, ensure_ascii=False, indent=1),
                                                 encoding="utf-8")

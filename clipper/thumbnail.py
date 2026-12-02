@@ -15,6 +15,7 @@ la 2e ligne sur un bandeau bleu arrondi.
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import subprocess
 from pathlib import Path
@@ -610,7 +611,20 @@ def _context(brand, spec: dict, ep: Path, company: str, host_t: float | None = N
     chosen = {}
     for role, forced in (("host", host_t), ("guest", guest_t)):
         if forced is not None:
-            chosen[role] = [_frame_at(picks[role], forced)]
+            near = _frame_at(picks[role], forced)
+            if abs(near["t"] - forced) > 0.1:
+                # instant exact demandé (E24, 02/12/2026 : la photo du début du teaser, à 1294,7 s) : l'image la plus
+                # proche des images toutes les 3 s (1296 s) avait une tout autre expression -> on extrait la bonne
+                p = work / f"frames_{role}_forced" / f"f_{forced:08.2f}.jpg"
+                p.parent.mkdir(parents=True, exist_ok=True)
+                if not p.exists():
+                    subprocess.run([FFMPEG, "-v", "error", "-y", "-ss", str(forced), "-i", str(cams[role]),
+                                    "-frames:v", "1", "-q:v", "2", str(p)], check=True)
+                sc = score_frame(p, "left" if role == "host" else "right")
+                if sc:
+                    sc["t"] = forced
+                    near = sc
+            chosen[role] = [near]
             continue
         order = [int(i) - 1 for i in (verdict or {}).get(role, []) if 1 <= int(i) <= len(best[role])]
         chosen[role] = [best[role][i] for i in order] or best[role][:3]
@@ -632,6 +646,19 @@ def _context(brand, spec: dict, ep: Path, company: str, host_t: float | None = N
     tpl = json.loads((tpl_dir / "template.json").read_text(encoding="utf-8")) if (tpl_dir / "template.json").exists() else None
     if tpl:
         console.print(f"[dim]Gabarit Canva : {tpl_dir}[/dim]")
+        # titre plus gros que le design Canva (CEO, 02/12/2026 : « le titre sur la miniature n'est pas assez lisible ») :
+        # `thumbnail.title_boost` (brand.yaml) ou CLIPPER_THUMB_BOOST multiplie la taille, le bandeau peut s'élargir
+        # placement de l'invité : sa tête ne doit jamais couper le logo de son entreprise (E24 : « IIElevenLab »)
+        gdx = float(os.environ.get("CLIPPER_THUMB_GUEST_DX") or cfg.get("guest_dx", 0.0))
+        if gdx and tpl.get("guest_face"):
+            tpl["guest_face"][0] += gdx
+        boost = float(os.environ.get("CLIPPER_THUMB_BOOST") or cfg.get("title_boost", 1.0))
+        if boost != 1.0:
+            for k in ("pill_style", "plain_style"):
+                tpl["title"][k]["size"] *= boost
+            tpl["pill"]["max_w"] = min(0.96, tpl["pill"]["max_w"] * max(1.0, boost ** 0.5))
+            b0, b1 = tpl["title"]["baselines"][:2]          # interligne agrandi d'autant, bas du bloc inchangé
+            tpl["title"]["baselines"] = [b1 - (b1 - b0) * boost, b1]
     return {"brand": brand, "work": work, "chosen": chosen, "wide": wide, "tpl": tpl, "tpl_dir": tpl_dir,
             "aip": load_logo(brand.asset(cfg.get("host_icon", "logo_icon.png")), on_light=False),
             "glogo": load_logo(gpath, on_light=True, height=800 if tpl else 600) if gpath else None,

@@ -194,6 +194,9 @@ def group_words(words: list[dict], clip_start: float, clip_end: float, cfg: Cfg,
             # paroles rapides derrière (19/10/2026, short 5 E22 : « DE ROUTE » seul 0,3 s, puis « et que t'as des process »
             # dit en 0,5 s) : redécoupe avec le bloc PRÉCÉDENT, en tolérant un dernier mot affiché 0,2 s (mot à mot)
             bal = _rebalance(groups[k - 1] + g, last_min=0.2) if k > 0 else None
+            # la redécoupe doit CHANGER quelque chose (E24 short 2 : elle redonnait la même coupe « …temps » / « DONC EN FAIT »)
+            if bal and bal[1][0] is g[0]:
+                bal = None
             if bal:
                 groups[k - 1], groups[k] = bal
                 k += 1
@@ -203,7 +206,9 @@ def group_words(words: list[dict], clip_start: float, clip_end: float, cfg: Cfg,
                 groups[k], groups[k + 1] = bal
                 k += 1
                 continue
-        if len(g) >= 3 and nxt[0]["s"] - g[-1]["s"] < MIN_SHOW and g[-1]["w"][-1:] not in ".?!…,":
+        # (sauf si le bloc restant ne tiendrait plus 0,35 s : E24 short 2, 01/12/2026, « JE » passé au bloc suivant laissait
+        # « DONC EN FAIT » seul 0,28 s, illisible)
+        if len(g) >= 3 and nxt[0]["s"] - g[-1]["s"] < MIN_SHOW and g[-1]["w"][-1:] not in ".?!…,"                 and g[-1]["s"] - g[0]["s"] >= MIN_SHOW:
             if _fits([g[-1]] + nxt):
                 groups[k + 1] = [g[-1]] + nxt
                 groups[k] = g[:-1]

@@ -286,6 +286,42 @@ Pas les indicateurs de productivité. Pas les économies de coûts.
 Le véritable changement, c'est de pouvoir se concentrer davantage, avec toute l'énergie que cela permet de retrouver.
 
 
+## Post LinkedIn AI PARTNERS du TEASER (anglais) : annonce du nouvel épisode (Arthur, 02/12/2026)
+
+Le post anglais de la page AI PARTNERS qui accompagne le TEASER n'est PAS un post de short : c'est l'annonce de l'épisode,
+dans la forme et la longueur (≈ 300 mots) du post publié pour Coty (E23), ci-dessous. Structure :
+1. « New AI Corner episode with <Entreprise> is now live 🎙️ »
+2. Deux ou trois phrases de mise en tension (le constat que tout le monde partage, puis ce qui le remet en cause, avec un
+   chiffre dit dans l'épisode).
+3. « In this new episode, Thomas Spitz sits down with <Invité>, <Rôle> at <Entreprise>, to unpack … »
+4. « We cover: » puis 6 puces « ▪️ » (une par grand thème de l'épisode, dans l'ordre des chapitres, chacune avec un fait
+   concret dit dans l'épisode : chiffre, nom de client, exemple).
+5. « The core idea: … » (l'idée centrale de l'invité, reformulée fidèlement, 2 phrases au plus).
+6. « 👉 Watch the full episode with <Invité> on the AI PARTNERS YouTube channel, or listen on Spotify and Ausha. Links in the
+   comments 👇 »
+Noms (entreprise, Thomas, invité) écrits en clair : la personne qui publie les mentionne avec @.
+
+### Post de référence (teaser E23, Coty)
+
+New AI Corner episode with Coty is now live 🎙️
+
+Most companies started their AI journey by letting teams experiment. That was the right call.
+But when you end up with 3,000+ agents and 10 of them doing the exact same thing from one market to another, experimentation alone stops creating value.
+
+In this new episode, Thomas Spitz sits down with Nicolas Comestaz, Head of the Data & AI Center of Excellence at Coty, to unpack how a global beauty leader moves from AI experimentation to real business impact.
+
+We cover:
+ ▪️ Why AI is a "vendor's market", and why defining your needs comes before choosing solutions
+ ▪️ What Coty learned from rolling out Microsoft Copilot and its SuperCharge with AI adoption program
+ ▪️ How a Hub & Spoke model helps a lean central team scale Data & AI across functions
+ ▪️ Why every use case goes through an AI Board, and how controlled bottom-up paves the way for a top-down agenda
+ ▪️ Why experimentation is great, but it's not your teams' main job
+ ▪️ Why the Head of AI is an architect: business, tech and human skills to orchestrate the whole
+
+The core idea: AI transformation is no longer a tech transformation. It's a human and process transformation, and it means rethinking business processes from A to Z, not just adding AI on top of them.
+
+👉 Watch the full episode with Nicolas Comestaz on the AI PARTNERS YouTube channel, or listen on Spotify and Ausha. Links in the comments 👇
+
 ## Autres formats (uniquement si on le demande explicitement)
 
 Annonce d'un nouvel épisode (« New AI Corner episode with <Entreprise> is now live 🎙️ » + « We cover: » et

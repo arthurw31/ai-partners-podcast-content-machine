@@ -18,6 +18,9 @@ def _npx(args: list[str], cwd: Path, timeout: int = 1800) -> subprocess.Complete
     env = dict(os.environ)
     # le CLI est installé à la racine du framework (node_modules) : npx le trouve en remontant
     env["PATH"] = str(ROOT / "node_modules" / ".bin") + os.pathsep + env.get("PATH", "")
+    # Capture « drawElement » (Chrome 158) : échoue sur l'outro des shorts (« requires the canvas to have
+    # the content=drawable attribute », E24, 01/12/2026) -> capture classique par défaut.
+    env.setdefault("PRODUCER_EXPERIMENTAL_FAST_CAPTURE", "false")
     if not env.get("HYPERFRAMES_BROWSER_PATH"):
         alt = fallback_browser()
         if alt:

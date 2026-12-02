@@ -23,6 +23,20 @@ W, H = 1080, 1920
 MOTS_CLES = {1: "humaine", 2: "gouverner", 3: "Copilot", 5: "charte IA"}
 
 
+def _keyword(titre: str, keywords: list[str]) -> str:
+    """Mot-clé jaune de la miniature : parmi les mots-clés du clip présents dans le titre, le plus à droite (à égalité, le plus court)."""
+    import re
+    best = None
+    for k in keywords:                    # mot entier seulement (« progressive » ne doit pas surligner « progressivement »)
+        hits = [m.start() for m in re.finditer(r"(?<!\w)" + re.escape(k) + r"(?!\w)", titre, re.IGNORECASE)]
+        i = hits[-1] if hits else -1
+        if i >= 0:
+            key = (i + len(k), -len(k))
+            if best is None or key > best[0]:
+                best = (key, titre[i:i + len(k)])
+    return best[1] if best else ""
+
+
 def _uri(p: Path) -> str:
     return p.resolve().as_uri()
 
@@ -60,7 +74,8 @@ def _fr(t: str) -> str:
     import re
     nbsp = " "
     t = re.sub(r"(\d) (\d{3})", lambda m: m.group(1) + nbsp + m.group(2), t)
-    return re.sub(r" ([:?!])", lambda m: nbsp + m.group(1), t)
+    t = t.replace("« ", "«" + nbsp).replace(" »", nbsp + "»")    # guillemets jamais seuls en bout de ligne (E24 short 4)
+    return re.sub(r" ([:?!;])", lambda m: nbsp + m.group(1), t)
 
 
 def _accent(titre: str, mot: str, style: str) -> str:
@@ -126,14 +141,27 @@ def main(episode: str = "E23") -> Path:
     ep = next((ROOT / "EPISODES" / "ai-corner").glob(f"{episode}_*"))
     out = ep / "travail" / "miniatures_shorts"
     out.mkdir(parents=True, exist_ok=True)
-    clips = json.loads((ep / "travail" / "clips.json").read_text(encoding="utf-8"))["clips"]
+    data = json.loads((ep / "travail" / "clips.json").read_text(encoding="utf-8"))
     shorts = []
-    dossiers = sorted((ep / "LIVRABLES" / "2_shorts").glob("short_*"), key=lambda d: int(d.name.split("_")[1]))
-    for i, d in enumerate(dossiers):          # LIVRABLES suit l'ordre de clips.json (short_5 = 4e clip)
-        n = int(d.name.split("_")[1])
-        mp4 = next(d.glob("*.mp4"))
-        titre = _fr(clips[i]["title"]) if i < len(clips) else d.name
-        shorts.append((n, _frame(mp4, 14.0, out / f"fond_short_{n}.jpg"), titre))
+    if episode in ("E23",):                  # épisode d'essai (19/11/2026) : fonds pris dans LIVRABLES, mots-clés à la main
+        clips = data["clips"]
+        dossiers = sorted((ep / "LIVRABLES" / "2_shorts").glob("short_*"), key=lambda d: int(d.name.split("_")[1]))
+        for i, d in enumerate(dossiers):          # LIVRABLES suit l'ordre de clips.json (short_5 = 4e clip)
+            n = int(d.name.split("_")[1])
+            mp4 = next(d.glob("*.mp4"))
+            titre = _fr(clips[i]["title"]) if i < len(clips) else d.name
+            shorts.append((n, _frame(mp4, 14.0, out / f"fond_short_{n}.jpg"), titre, MOTS_CLES.get(n, "")))
+    else:
+        # cas général (E24, 02/12/2026) : un short par clip (n = index), fond = une image du rendu SANS outro, mot-clé jaune
+        # = `thumb_keyword` du clip, sinon le mot-clé du clip présent dans le titre le plus à droite (à égalité, le plus court)
+        for c in sorted(data["clips"], key=lambda c: int(c["index"])):
+            n = int(c["index"])
+            mp4 = next((ep / "travail" / "renders").glob(f"clip_{n:02d}_*_9x16.mp4"), None)
+            if mp4 is None:
+                continue
+            titre = _fr(c["title"])
+            mot = c.get("thumb_keyword") or _keyword(titre, c.get("keywords") or [])
+            shorts.append((n, _frame(mp4, 14.0, out / f"fond_short_{n}.jpg"), titre, mot))
     # design E retenu par Arthur (19/11/2026) + « extrait du podcast AI Corner avec » le logo de l'entreprise invitée (blanc)
     company = json.loads((ep / "travail" / "clips.json").read_text(encoding="utf-8")).get("company", "")
     # logo de l'invité TOUJOURS dans la couleur officielle de son site (Arthur, 19/11/2026) : variante `<nom>_on_light` (couleur relevée sur
@@ -142,7 +170,7 @@ def main(episode: str = "E23") -> Path:
     cands = [g / f"{company.lower()}_on_light.{x}" for x in ("svg", "png")] + [g / f"{company.lower()}.{x}" for x in ("svg", "png")]
     invite = next((f for f in cands if f.exists()), None)
     if "--final" in sys.argv:
-        files = [_shot(design("E", fond, titre, MOTS_CLES.get(n, ""), invite), out / f"short_{n}_miniature.png") for n, fond, titre in shorts]
+        files = [_shot(design("E", fond, titre, mot, invite), out / f"short_{n}_miniature.png") for n, fond, titre, mot in shorts]
         tw, th = 360, 640
         sheet = Image.new("RGB", (tw * len(files) + 20 * (len(files) + 1), th + 40), "white")
         for i, f in enumerate(files):
@@ -152,9 +180,9 @@ def main(episode: str = "E23") -> Path:
         return p
     lettres = "ABCDE"
     files = {}
-    for n, fond, titre in shorts:
+    for n, fond, titre, mot in shorts:
         for l in lettres:
-            files[(n, l)] = _shot(design(l, fond, titre, MOTS_CLES.get(n, ""), invite), out / f"short_{n}_design_{l}.png")
+            files[(n, l)] = _shot(design(l, fond, titre, mot, invite), out / f"short_{n}_design_{l}.png")
     # planche : une ligne par short, une colonne par design
     tw, th = 270, 480
     sheet = Image.new("RGB", (60 + tw * len(lettres) + 20 * (len(lettres) - 1) + 40, 90 + (th + 30) * len(shorts)), "white")
@@ -165,7 +193,7 @@ def main(episode: str = "E23") -> Path:
         font = None
     for j, l in enumerate(lettres):
         dr.text((60 + j * (tw + 20) + tw // 2 - 12, 30), l, fill=NAVY, font=font)
-    for i, (n, _, _) in enumerate(shorts):
+    for i, (n, *_r) in enumerate(shorts):
         dr.text((12, 90 + i * (th + 30) + th // 2 - 20), str(n), fill=NAVY, font=font)
         for j, l in enumerate(lettres):
             sheet.paste(Image.open(files[(n, l)]).convert("RGB").resize((tw, th), Image.Resampling.LANCZOS), (60 + j * (tw + 20), 90 + i * (th + 30)))

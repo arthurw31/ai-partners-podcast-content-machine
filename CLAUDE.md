@@ -287,6 +287,8 @@ exporter `PYTHONIOENCODING=utf-8` avant tout `print` contenant des accents ou de
    anglais, voix de la page AI Partners, sans hashtags. Les formats « nouvel épisode / preview » seulement sur demande. Sortie : `EPISODES/…/travail/posts/clip_NN_<titre>.md` + champs
    `linkedin_post` / `linkedin_post_fr` / `social_post_fr` dans `clips.json` (l'ancien `short_description` à hashtags n'existe plus) + `summary.md`.
 
+   **Post LinkedIn AI PARTNERS du TEASER = annonce du nouvel épisode** (Arthur, 02/12/2026 : « pour le post LinkedIn du teaser il faut une forme différente, genre pour Coty c'était comme ça ») : « New AI Corner episode with <Entreprise> is now live 🎙️ », 2–3 phrases de tension, « In this new episode, Thomas Spitz sits down with… », « We cover: » + 6 puces ▪️ (une par grand thème, avec un fait dit dans l'épisode), « The core idea: … », CTA « 👉 Watch the full episode… Links in the comments 👇 » ; ≈ 300 mots ; modèle (Coty) dans `MARQUES/ai-corner/posts.md` § « Post LinkedIn AI PARTNERS du TEASER ». Rédigé à la main pour E24 (les puces couvrent tout l'épisode : `posts` ne voit que la transcription du teaser, à compléter avec les chapitres et la newsletter).
+
 ## Titre de l'épisode : `titles` (Arthur, 09/10/2026 : « l'équipe m'a retourné que les titres n'étaient pas ouf ; réfléchis à un
 process pour les rendre mieux, et une étape où quelqu'un du marketing valide un titre parmi 5 propositions »)
 
@@ -363,6 +365,7 @@ la valeur à la commu qui nous suit, et sur la dernière slide un call to action
 
 - Essai `clipper/lab_miniatures_shorts.py` (pas encore branché sur le pipeline) : `python -m clipper.lab_miniatures_shorts --final` -> `travail/miniatures_shorts/short_N_miniature.png` (1080 × 1920) + `planche_miniatures.jpg`. Design **E retenu** : image du short floutée, voile sombre, logo AI Partners en haut, thème du short en capitales Metropolis Bold avec le mot-clé en Lora italique jaune (style des sous-titres), en bas « EXTRAIT DU PODCAST AI CORNER AVEC » + logo de l'entreprise invitée. Texte gardé dans la zone sûre centrale (grille Instagram recadrée en 3:4, boutons TikTok en bas à droite).
 - **À faire pour tous les prochains podcasts** (Arthur, 19/11/2026 : « retiens pour les prochains podcasts de faire ce format-là et de l'intégrer directement en première image des shorts ; pas besoin de le faire maintenant ») : chaque short livré a sa miniature au design E ET cette miniature collée en toute première image de la vidéo (2 images à 24 i/s, son décalé d'autant) avant la livraison, puisque les plateformes prennent la 1re image par défaut ; `short_N_miniature.png` livrée aussi dans `LIVRABLES/2_shorts/short_N/`. À brancher dans le pipeline au prochain épisode (étape `outro`, qui fabrique déjà `livrables/`, puis `livraison`) ; mot-clé jaune = mot-clé du clip présent dans le titre, le plus à droite (à égalité, le plus court).
+- **BRANCHÉ le 02/12/2026 (E24, Arthur : « t'as bien mis l'image en premier frame de chaque short ? », oubli corrigé)** : `python -m clipper.lab_miniatures_shorts --episode E<n> --final` (cas général : un short par clip, fond = image du rendu sans outro, mot-clé jaune = `thumb_keyword` du clip sinon mot-clé du clip présent en MOT ENTIER dans le titre, le plus à droite ; guillemets et « : ? ! » avec espace insécable) -> `travail/miniatures_shorts/short_N_miniature.png` ; puis `outro` colle automatiquement cette miniature en 2 premières images de chaque short (`short_outro.prepend_cover`, son décalé d'autant) et le signale dans son rapport (« PAS de miniature en 1re image » sinon) ; `livraison` copie `short_N_miniature.png` dans `2_shorts/short_N/` et signale un short sans miniature. ORDRE pour chaque épisode : miniatures de shorts AVANT `outro`.
 - **Logo de l'invité TOUJOURS dans la couleur officielle de son site** (Arthur, 19/11/2026 : « à chaque fois, il faut que tu mettes le logo dans la couleur officielle de leur website ») : variante `assets/guests/<nom>_on_light.svg|png` (couleur relevée sur le site de l'entreprise, ex. Coty bleu marine `#002554`), posée sur une pastille blanche pour rester lisible ; à créer pour chaque nouvel invité. Vaut pour tout visuel où paraît le logo de l'invité.
 
 ## Mail podcast de Thomas : `newsletter` (idée de Thomas, 08/10/2026 ; Arthur, 12/10/2026 : « rajoute un 5e workflow, une
@@ -456,6 +459,23 @@ shorts il faut que la miniature soit validée »)
   encore) : `outro --thumb <image>` rend l'outro avec cette image dans `outro_short/outro_9x16_provisoire.mp4` et colle les
   shorts dans `livrables_provisoires/` ; `livrables/` et le choix officiel (`thumbnail --pick`) ne sont jamais touchés. Dès
   la miniature choisie : `outro` sans option refait les livrables pour de bon.
+
+## Miniature YouTube : NOUVEAU MODÈLE « texte au centre » (Arthur et Thomas, 02/12/2026 : « retiens pour la prochaine fois de faire sur ce modèle »)
+
+- Validé sur E24 (`EPISODES/ai-corner/E24_shana-inch_elevenlabs/travail/miniatures_centre/proposition_finale.jpg`), inspiré de la mise
+  en page des grands podcasts d'interview, aux couleurs AI Partners : fond habituel du gabarit Canva (studio bleu + 2 cadres flous) ;
+  animateur au bord gauche, invité au bord droit (photos détourées), qui s'estompent vers le centre ; titre en COLONNE ÉTROITE ET
+  HAUTE au milieu (Metropolis ExtraBold, casse normale, 3 à 4 lignes courtes, le plus gros possible) ; une ligne sur un BANDEAU
+  BLANC à texte bleu nuit `#24317F` (qui englobe aussi les jambages : « q », « p ») ; en bas « AI PARTNERS × <logo invité> » ;
+  PAS de cubes 3D (Thomas : « garder les deux petits carrés arrondis si on a les logos en bas ? maybe not »), PAS d'étiquette
+  « AI CORNER ». Code : `clipper/lab_miniature_centre.py` (`STYLE = {"hl": "blanc", "tiles": False, "badge": False}`), pas encore
+  branché dans `thumbnail` : à intégrer au prochain épisode (planche de propositions puis `--pick`).
+- Photo de l'invité : un instant EXACT peut être imposé (`thumbnail --guest-frame 1294.7` extrait cette image même hors de la
+  grille de 3 s ; E24 : la photo du début du teaser, choisie par l'équipe).
+- **Texte de la miniature ≠ titre YouTube** (Thomas, 02/12/2026 : « en titre je dirais "IA ou humain : qui doit décrocher", et
+  parler du service client dans le titre de la vidéo ») : la miniature porte une question COURTE et lisible ; le titre YouTube
+  garde le sujet complet (E24 : « AI Corner E24 | IA ou humain, qui doit décrocher au service client ? »). Le contrôle « vignette =
+  le même titre en 2 lignes » de `titles` ne vaut plus pour ce modèle.
 
 ## Miniatures YouTube : `thumbnail` (demande d'Arthur, 09/10/2026 : « automatise la création de miniatures, même style que les nôtres »)
 

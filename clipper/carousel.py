@@ -456,6 +456,26 @@ def portraits(brand, ep: Path, video: Path, company: str) -> dict:
     """Photos détourées de l'invité et de l'animateur : les mêmes que pour les miniatures (sourire, regard), en cache."""
     out = {}
     cached = {r: ep / "carrousel" / "assets" / f"{r}.png" for r in ("guest", "host")}
+    # mêmes photos que la miniature CHOISIE (Arthur, 02/12/2026 : « change la photo avec celle de la minia ») : détourages
+    # repris de work/thumbnail/cutouts d'après miniature_choisie.json (host_t / guest_t), le cache est refait s'il diffère
+    try:
+        ch = json.loads((ep / "miniatures" / "miniature_choisie.json").read_text(encoding="utf-8"))
+        cuts = ep / "work" / "thumbnail" / "cutouts"
+        for role in ("guest", "host"):
+            t = ch.get(f"{role}_t")
+            if t is None:
+                continue
+            src = next((f for f in sorted(cuts.glob(f"frames_{role}_*_f_{float(t):08.2f}.png"))), None)
+            dst = cached[role]
+            if src and (not dst.exists() or dst.stat().st_mtime < src.stat().st_mtime
+                        or (ep / "miniatures" / "miniature_choisie.json").stat().st_mtime > dst.stat().st_mtime):
+                from PIL import Image
+                im = Image.open(src).convert("RGBA")
+                bbox = im.getchannel("A").getbbox()
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                (im.crop(bbox) if bbox else im).save(dst)
+    except (OSError, ValueError):
+        pass
     if all(f.exists() for f in cached.values()):          # photos déjà détourées : pas besoin de relire les rushs (ni de Chrome)
         return cached
     try:
@@ -513,6 +533,17 @@ document.fonts.ready.then(() => {
       s -= 2; el.style.fontSize = s + 'px';
     }
     if (h() > el.clientHeight + 1) el.classList.add('overflow');
+  });
+  // grand chiffre d'une slide `stat` (nowrap) : réduit jusqu'à tenir dans sa carte (E24, 02/12/2026 : « Plus de 50 % » débordait)
+  document.querySelectorAll('.statv').forEach(el => {
+    const box = el.parentElement;
+    let s = parseFloat(getComputedStyle(el).fontSize), min = s * 0.4;
+    while (el.scrollWidth > box.clientWidth - 2 * parseFloat(getComputedStyle(box).paddingLeft || 0) + 1 && s > min) {
+      s -= 4; el.style.fontSize = s + 'px';
+    }
+    while (el.getBoundingClientRect().right > box.getBoundingClientRect().right - parseFloat(getComputedStyle(box).paddingRight || 0) && s > min) {
+      s -= 4; el.style.fontSize = s + 'px';
+    }
   });
 });
 </script>"""
@@ -819,7 +850,7 @@ def _slide_html(s: dict, i: int, n: int, style: str, ctx: dict) -> str:
     vis = _visual_html(s.get("visual"), ctx) if kind in ("intro", "point") else ""
     gl = f'<img class="gl" src="{ctx["guest_logo"]}">' if ctx.get("guest_logo") else ""
     by = html.escape(ctx["guest_short"])
-    q = (f'<div class="qt fit">{_hl(_cap(s["quote"]))}<span class="by">— {by}</span></div>' if s.get("quote") else "")
+    q = (f'<div class="qt fit">{_hl(_cap(s["quote"]))}<span class="by">{by}</span></div>' if s.get("quote") else "")
     if kind == "cover":
         sub = f'<div class="subt">{_hl(s["subtitle"])}</div>' if s.get("subtitle") else ""
         inner = (f'<div class="kicker">AI Corner · {html.escape(ctx["number"])}</div><h1 class="fit"><span>{_hl(s.get("title"))}</span></h1>'
@@ -835,7 +866,7 @@ def _slide_html(s: dict, i: int, n: int, style: str, ctx: dict) -> str:
         if s.get("icon"):
             lab = f'<div class="qic">{_svg(s["icon"], ctx.get("icons_dir"), 52)}</div>' + lab
         inner = (f'<div class="bigq">{lab}<span class="mark">“</span><span class="fit" style="display:block;height:560px">'
-                 f'{_hl(_cap(s.get("text")))}</span><span class="by">— {html.escape(ctx["guest_line"])}</span></div>')
+                 f'{_hl(_cap(s.get("text")))}</span><span class="by">{html.escape(ctx["guest_line"])}</span></div>')
     elif kind == "recap":
         items = "".join(f"<li><b>{k:02d}</b><span>{_hl(x)}</span></li>" for k, x in enumerate(s.get("items") or [], 1))
         inner = f'<h2 class="fit" style="height:200px"><span>{_hl(s.get("title") or L["recap"])}</span></h2><ul class="rlist fit">{items}</ul>'

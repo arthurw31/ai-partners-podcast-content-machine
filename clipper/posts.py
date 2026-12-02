@@ -62,6 +62,9 @@ Règles absolues :
   CTA) ; deux posts ne doivent pas commencer de la même façon.
 - Le clip d'index 99, s'il est présent, est le TEASER de l'épisode (montage de plusieurs moments forts) : ses trois textes
   présentent l'épisode à travers ces moments (sujet, invité, ce qu'on va apprendre), sans rien inventer d'autre.
+  Son `linkedin_post` (anglais, page AI PARTNERS) suit la forme « Post LinkedIn AI PARTNERS du TEASER » du brief (annonce du
+  nouvel épisode, ≈ 300 mots, « We cover: » et 6 puces ▪️ couvrant tout l'épisode, « The core idea: »), pas la méthode d'un
+  short (Arthur, 02/12/2026).
 - Si une URL d'épisode est fournie, elle apparaît en clair dans le CTA des deux posts LinkedIn ; sinon applique la consigne du brief
   (« lien en commentaire » ou équivalent). Ne fabrique jamais d'URL.
 - Les sauts de ligne sont des `\\n` dans la chaîne JSON.

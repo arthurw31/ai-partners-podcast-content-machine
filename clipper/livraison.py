@@ -126,6 +126,12 @@ def build(brand, video: Path, work: Path) -> tuple[Path, list[tuple[str, str, st
         _copy(mp4, dst, done)
         st = _qa_status(work / "qa" / f"clip_{n:02d}.md")
         problems = []
+        # miniature du short (design E), aussi collée en 1re image de la vidéo par `outro` (Arthur, 19/11/2026)
+        cov = work / "miniatures_shorts" / f"short_{n}_miniature.png"
+        if cov.exists():
+            _copy(cov, sd / f"short_{n}_miniature.png", done)
+        else:
+            problems.append("pas de miniature de short (`python -m clipper.lab_miniatures_shorts --episode E<n> --final` puis `outro`)")
         if st == "ÉCHEC":
             problems.append("contrôle qualité en ÉCHEC")
         if mp4.stat().st_mtime < thumb_t:
@@ -198,6 +204,8 @@ def build(brand, video: Path, work: Path) -> tuple[Path, list[tuple[str, str, st
 
     # ---- 5. teaser
     t = work / "episode" / f"{stem.split('_')[0]}_teaser_final.mp4"
+    if not t.exists():   # E24 (02/12/2026) : seul E23 avait ce fichier, fait à la main ; sinon le teaser rendu par `episode-render`
+        t = work / "renders" / "teaser.mp4"
     if t.exists():
         _copy(t, out / "5_teaser" / "teaser.mp4", done)
         rows.append((OK, "teaser", "inclus au début de l'épisode ; ici à part si besoin"))
