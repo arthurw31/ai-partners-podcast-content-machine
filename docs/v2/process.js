@@ -14,7 +14,7 @@ window.PROCESS = {
     { title: "Titre validé", from: { proc: "titre", step: 3 },
       unlocks: [{ proc: "episode", step: 4, what: "la description YouTube de l'épisode" }] },
     { title: "Miniature choisie", from: { proc: "titre", step: 5 },
-      unlocks: [{ proc: "shorts", step: 10, what: "l'outro des shorts" }, { proc: "mail", step: 2, what: "la mise en page du mail" }] }
+      unlocks: [{ proc: "shorts", step: 11, what: "l'outro des shorts" }, { proc: "mail", step: 2, what: "la mise en page du mail" }] }
   ],
 
   processes: [
@@ -54,7 +54,7 @@ window.PROCESS = {
     {
       id: "shorts", num: 2, title: "4 shorts", group: "main",
       pitch: "Claude propose 10 passages, l'équipe en garde 4, la machine monte et contrôle chaque short.",
-      deliverable: "4 shorts verticaux + 12 textes (LinkedIn de Thomas FR, LinkedIn AI PARTNERS EN, Instagram / TikTok / YouTube Shorts FR), et les 3 mêmes textes pour le teaser",
+      deliverable: "4 shorts verticaux (chacun avec sa miniature en 1re image) + 12 textes (LinkedIn de Thomas FR, LinkedIn AI PARTNERS EN, Instagram / TikTok / YouTube Shorts FR), et les textes du teaser",
       duration: "≈ 20 à 30 min de calcul par short",
       status: { level: "ok", text: "Validé sur E23, en cours sur E22" },
       summary: "Le process le plus contrôlé : chaque short passe par un nettoyage du son en plusieurs couches, puis une boucle de contrôle « intransigeante » qui corrige toute seule, avant que l'équipe ne le voie.",
@@ -105,14 +105,24 @@ window.PROCESS = {
           loop: { to: 2, label: "retouche demandée : retour au nettoyage" } },
         { actor: "auto", title: "Rendu 1080p", short: "Version finale en haute qualité, puis contrôle du fichier.",
           duration: "≈ 12 × la durée du short (2 en parallèle)", cmd: "python -m clipper render --only N", files: ["travail/renders/*.mp4"] },
-        { actor: "claude", title: "3 textes par short", short: "Post LinkedIn de Thomas en français (comme si Thomas parlait), post LinkedIn d'AI PARTNERS en anglais, texte Instagram / TikTok / YouTube Shorts en français ; les mêmes 3 textes pour le teaser. Jamais de tiret cadratin.",
+        { actor: "claude", title: "3 textes par short", short: "Post LinkedIn de Thomas en français (comme si Thomas parlait), post LinkedIn d'AI PARTNERS en anglais, texte Instagram / TikTok / YouTube Shorts en français. Pour le teaser : en plus, un post pour l'entreprise invitée et un pour l'invité. Jamais de tiret cadratin.",
           details: ["Méthode « post d'un short » tirée des posts déjà publiés : accroche, contraste, invité, développement, chute, lien.",
-                    "Rien qui ne soit dit dans l'extrait."],
+                    "Teaser : le post AI PARTNERS est l'annonce du nouvel épisode (« New AI Corner episode with… », « We cover: » et 6 puces, « The core idea »), sur le modèle du post Coty.",
+                    "Teaser : deux posts proposés à l'invité, celui de son entreprise (anglais) et le sien (français, à la 1re personne) ; il les publie tels quels ou les adapte.",
+                    "Rien qui ne soit dit dans l'épisode."],
+          origin: "Arthur, 02/12/2026 : « pour le post LinkedIn du teaser il faut une forme différente, genre pour Coty c'était comme ça » ; « celui de l'invité et celui de l'entreprise de l'invité ».",
           cmd: "python -m clipper posts …", files: ["travail/posts/clip_NN_*.md"] },
-        { actor: "auto", title: "Outro avec la miniature", short: "Carte « l'épisode complet » avec la miniature YouTube, collée à la fin de chaque short.",
-          details: ["Rendue une seule fois, puis ajoutée à chaque short sans écran noir.", "Format vérifié pour être lisible partout (H.264 yuv420p)."],
+        { actor: "auto", title: "Miniature de chaque short", short: "Une image d'accroche par short : le thème en capitales, un mot-clé en italique jaune, le logo de l'invité.",
+          details: ["Fond = une image du short floutée, logo AI Partners en haut, « Extrait du podcast AI Corner avec » + logo de l'entreprise invitée en bas.",
+                    "Mot-clé jaune = mot-clé du short présent en mot entier dans son titre (ou choisi à la main).",
+                    "Texte gardé dans la zone visible sur Instagram et TikTok."],
+          origin: "Arthur, 19/11/2026 : « par défaut la plateforme prend la première image du short comme miniature, c'est mauvais des fois » ; branché le 02/12/2026.",
+          cmd: "python -m clipper.lab_miniatures_shorts --episode E<n> --final", files: ["travail/miniatures_shorts/short_N_miniature.png"] },
+        { actor: "auto", title: "Outro avec la miniature", short: "Carte « l'épisode complet » avec la miniature YouTube collée à la fin de chaque short, et la miniature du short collée en toute première image.",
+          details: ["Rendue une seule fois, puis ajoutée à chaque short sans écran noir.", "Bouton lecture dans le coin de la carte, pour ne jamais cacher le titre de la miniature.",
+                    "Miniature du short en 2 premières images (son décalé d'autant) : c'est elle que les plateformes affichent.", "Format vérifié pour être lisible partout (H.264 yuv420p)."],
           duration: "≈ 2 min 40 une fois, puis ≈ 1 min par short", cmd: "python -m clipper outro …", files: ["travail/livrables/clip_NN_*_9x16.mp4"] },
-        { actor: "livrable", title: "4 shorts + leurs 3 textes", short: "Prêts à publier." }
+        { actor: "livrable", title: "4 shorts + leurs 3 textes", short: "Prêts à publier, chacun avec sa miniature." }
       ]
     },
 
@@ -165,12 +175,12 @@ window.PROCESS = {
 
     {
       id: "titre", num: 4, title: "Titre puis miniature", group: "main",
-      pitch: "Claude propose 5 titres en texte, l'équipe en choisit un, puis 4 miniatures avec ce titre.",
+      pitch: "Claude propose 5 titres en texte, l'équipe en choisit un, puis une planche de miniatures « texte au centre ».",
       deliverable: "Titre YouTube + miniature 1280×720",
       duration: "≈ 5 min pour le titre, ≈ 5 min pour les miniatures",
-      status: { level: "wait", text: "E23 : titre en attente de validation" },
+      status: { level: "ok", text: "E24 : titre et miniature validés (nouveau modèle)" },
       summary: "Le titre débloque trois autres process : c'est la validation à faire en premier.",
-      improve: ["Chaque remarque de l'équipe sur un titre devient une règle du brief (rubrique « À éviter »)."],
+      improve: ["Chaque remarque de l'équipe sur un titre devient une règle du brief (rubrique « À éviter »).", "Modèle « texte au centre » encore dans un script à part : à brancher dans la commande thumbnail."],
       steps: [
         { actor: "claude", title: "Claude écrit ~12 titres", short: "Chaque titre pose la question du spectateur, l'invité en est la preuve.",
           details: ["Brief tiré des 16 titres publiés (E06 à E21), 5 formules (comment, tension, promesse, enjeu, constat).",
@@ -180,12 +190,13 @@ window.PROCESS = {
           checks: ["2 lignes de 34 caractères maximum, titre complet de 80 maximum.", "Chiffres et noms présents dans l'épisode.", "Pas de nom d'invité, pas de mot racoleur.", "Pas de copie d'un titre déjà publié ou refusé."] },
         { actor: "claude", title: "Jury : 5 titres", short: "Un deuxième Claude garde les 5 meilleurs, avec une phrase d'explication.", files: ["travail/titres/propositions.md"] },
         { actor: "equipe", title: "L'équipe choisit 1 titre", short: "La validation qui débloque le reste.", cmd: "python -m clipper titles --pick N" },
-        { actor: "auto", title: "4 miniatures", short: "Thomas et l'invité souriants, qui se regardent, sur le gabarit Canva de l'équipe.",
-          details: ["Une image toutes les 3 s ; sourire mesuré (modèle FER+) et regard vers l'autre.",
-                    "Un Claude regarde les planches de photos et choisit (jury visuel).",
-                    "Détourage des personnes, logos en cubes 3D, titre sur le bandeau bleu.",
-                    "Gabarit importé une fois depuis le design Canva de l'équipe (thumbnail-template) ; à refaire si le design change."],
-          duration: "≈ 5 min", cmd: "python -m clipper thumbnail …", files: ["travail/miniatures/planche.jpg"] },
+        { actor: "auto", title: "Planche de miniatures", short: "Modèle « texte au centre » : Thomas et l'invité aux bords, une question courte en grand au milieu.",
+          details: ["Une image toutes les 3 s ; sourire mesuré (modèle FER+) et regard vers l'autre ; l'équipe peut imposer une photo précise (ex. celle du teaser).",
+                    "Fond habituel (studio bleu du gabarit Canva, importé une fois avec thumbnail-template), titre en colonne haute, une ligne sur un bandeau blanc à texte bleu nuit, « AI PARTNERS × invité » en bas, sans cubes 3D.",
+                    "Le texte de la miniature est une question courte et lisible ; le titre YouTube garde le sujet complet.",
+                    "Plusieurs découpages du texte proposés sur la planche."],
+          origin: "Arthur et Thomas, 02/12/2026 : « retiens pour la prochaine fois de faire sur ce modèle » ; « parler du service client dans le titre de la vidéo ».",
+          duration: "≈ 5 min", cmd: "python -m clipper thumbnail … puis python -m clipper.lab_miniature_centre", files: ["travail/miniatures_centre/planche.jpg"] },
         { actor: "equipe", title: "L'équipe choisit la miniature", short: "Le fichier à téléverser sur YouTube.", cmd: "python -m clipper thumbnail --pick N" },
         { actor: "livrable", title: "Titre + miniature", short: "1280×720 et version HD." }
       ]
@@ -254,7 +265,12 @@ window.PROCESS = {
         { actor: "auto", title: "Copie des versions finales", short: "Noms clairs, et un LISEZMOI.md qui dit ce qui est prêt ou à revoir.",
           details: ["Pour chaque livrable : contrôle qualité OK, titre et miniature validés, et plus récent que ce dont il dépend."],
           cmd: "python -m clipper livraison …", files: ["EPISODES/<marque>/<épisode>/LIVRABLES/"] },
-        { actor: "equipe", title: "Copie sur le Drive", short: "L'équipe récupère le dossier." }
+        { actor: "auto", title: "Dossier pour l'invité", short: "Un dossier à partager à l'invité : épisode, teaser, shorts et un document avec tous les posts de communication.",
+          details: ["1_Episode_complet (avec la miniature), 2_Teaser, 3_Shorts, 4_Posts_de_communication.",
+                    "Un seul document Word au format « Communication AI Corner » : titre, date de sortie, liens, puis les posts de l'entreprise invitée, de l'invité, d'AI PARTNERS et de Thomas."],
+          origin: "Arthur, 02/12/2026 : « un 6e dossier avec tous les éléments à envoyer à l'invité pour qu'ils checkent que tout est bon ».",
+          files: ["LIVRABLES/6_pour_validation_invite/"] },
+        { actor: "equipe", title: "Copie sur le Drive", short: "Même structure que LIVRABLES, dans le dossier de l'invité ; l'équipe envoie le lien du dossier 6 à l'invité pour validation." }
       ]
     }
   ]
