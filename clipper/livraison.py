@@ -101,11 +101,8 @@ def _guest_folder(work: Path, out: Path, done: list, clips: dict, title: dict, s
              ("Post Thomas Spitz (français)", "linkedin_thomas_fr", "4_Post_LinkedIn_Thomas_Spitz_FR")]
     have = [(lab, k, f) for lab, k, f in posts if (tc.get(k) or "").strip()]
     pd = g / "4_Posts_de_communication"
-    for lab, k, f in have:
-        p = pd / f"{f}.txt"
-        p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_text(tc[k].strip() + "\n", encoding="utf-8")
-        done.append(p)
+    # un seul document avec tous les posts (Arthur, 02/12/2026 : « pas besoin de mettre ici tous les posts, juste le docx »)
+    pd.mkdir(parents=True, exist_ok=True)
     if have:
         try:
             from docx import Document
@@ -130,19 +127,6 @@ def _guest_folder(work: Path, out: Path, done: list, clips: dict, title: dict, s
             done.append(p)
         except ImportError:
             pass
-    lisez = g / "LISEZ-MOI.txt"
-    lisez.parent.mkdir(parents=True, exist_ok=True)
-    lisez.write_text("\n".join([
-        f"AI Corner {num} avec {guest} ({company}) : éléments à valider", "",
-        f"Bonjour, voici les contenus de l'épisode « {yt} » avant leur publication.",
-        "Merci de nous dire si tout vous convient, ou ce que vous souhaitez modifier.", "",
-        "1_Episode_complet : l'épisode tel qu'il sera publié sur YouTube, et sa miniature.",
-        "2_Teaser : la bande-annonce de l'épisode.",
-        f"3_Shorts : les {n_sh} extraits courts (format vertical) publiés sur LinkedIn, Instagram, TikTok et YouTube Shorts.",
-        "4_Posts_de_communication : les textes des posts LinkedIn (le document Word les réunit tous, un fichier texte par post).",
-        f"   Les posts {company} et {guest} vous sont proposés : libre à vous de les publier tels quels ou de les adapter.",
-        "", f"Date de sortie prévue : {rel.get('date') or 'à venir'}"]) + "\n", encoding="utf-8")
-    done.append(lisez)
     missing = [lab for lab, k, _f in posts if (lab, k, _f) not in have]
     rows.append((OK if ep and tz.exists() and n_sh and not missing else WARN, "dossier pour l'invité (6)",
                  f"épisode, teaser, {n_sh} shorts, {len(have)} posts" + (" ; manque : " + ", ".join(missing) if missing else "")))
