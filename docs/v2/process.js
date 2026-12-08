@@ -173,9 +173,10 @@ window.PROCESS = {
           details: ["Mêmes extraits que le teaser ; sous-titres géants alignés à gauche, logo en haut à droite, musique, zooms, carte invité : il ne se confond pas avec les shorts.",
                     "Le plan large devient un écran partagé (les deux gros plans l'un sur l'autre), jamais pendant la carte de l'invité.",
                     "Fin : l'outro des shorts (carte « L'épisode complet » avec la miniature).",
-                    "Couverture : l'invité en haut, Thomas en bas, bandeau bleu nuit au milieu avec « TEASER », le titre de la miniature et le logo de l'invité ; aucun logo ni texte sur un visage."],
-          origin: "Arthur, 08/12/2026 : « un nouveau livrable à faire à chaque fois : le teaser en vertical, avec une couverture pour qu'on le voie sur Insta ou YouTube » ; « reprends vraiment les codes du teaser ».",
-          duration: "≈ 6 min de rendu", cmd: "python -m clipper.lab_couverture_teaser --final D3", files: ["travail/livrables/teaser_vertical_9x16.mp4", "travail/couverture_teaser/teaser_vertical_couverture.png"] },
+                    "Couverture : l'invité en haut, Thomas en bas, bandeau bleu nuit au milieu avec « TEASER », le titre de la miniature et le logo de l'invité ; aucun logo ni texte sur un visage.",
+                    "Le teaser horizontal livré à part reçoit la même couverture en 16:9 (l'invité à gauche, Thomas à droite, bandeau au milieu) ; le teaser au début de l'épisode n'en a pas."],
+          origin: "Arthur, 08/12/2026 : « fais la même cover pour le teaser horizontal » ; « un nouveau livrable à faire à chaque fois : le teaser en vertical, avec une couverture pour qu'on le voie sur Insta ou YouTube » ; « reprends vraiment les codes du teaser ».",
+          duration: "≈ 6 min de rendu", cmd: "python -m clipper.lab_couverture_teaser --final D3 ; … --horizontal", files: ["travail/livrables/teaser_vertical_9x16.mp4", "travail/couverture_teaser/teaser_vertical_couverture.png", "travail/livrables/teaser_16x9.mp4", "travail/couverture_teaser/teaser_couverture_16x9.png"] },
         { actor: "livrable", title: "Épisode 1080p", short: "Avec son teaser, ses chapitres et sa description ; à mettre sur YouTube : la version 1440p. Plus le teaser vertical et sa couverture." }
       ]
     },

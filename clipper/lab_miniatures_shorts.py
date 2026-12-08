@@ -48,7 +48,7 @@ def _fonts() -> str:
         ("L", "Lora-Italic-VF.ttf", 600)])
 
 
-def _shot(html: str, out: Path) -> Path:
+def _shot(html: str, out: Path, size: tuple[int, int] | None = None) -> Path:
     import tempfile
 
     from .thumbnail import _browser
@@ -57,7 +57,7 @@ def _shot(html: str, out: Path) -> Path:
         page.write_text(html, encoding="utf-8")
         subprocess.run([_browser(), "--headless=new", "--disable-gpu", "--hide-scrollbars", "--allow-file-access-from-files",
                         f"--user-data-dir={Path(td) / 'prof'}", "--virtual-time-budget=5000", "--force-device-scale-factor=1",
-                        f"--window-size={W},{H}", f"--screenshot={out}", page.as_uri()],
+                        f"--window-size={(size or (W, H))[0]},{(size or (W, H))[1]}", f"--screenshot={out}", page.as_uri()],
                        capture_output=True, timeout=120, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     return out
 

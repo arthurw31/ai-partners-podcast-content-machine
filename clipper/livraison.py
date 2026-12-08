@@ -81,7 +81,9 @@ def _guest_folder(work: Path, out: Path, done: list, clips: dict, title: dict, s
         mini = work / "miniatures" / "miniature_finale.jpg"
         if mini.exists():
             _copy(mini, g / "1_Episode_complet" / f"AI_Corner_{num}_miniature_YouTube.jpg", done)
-    tz = work / "renders" / "teaser.mp4"
+    tz = work / "livrables" / "teaser_16x9.mp4"            # avec sa couverture en 1re image (08/12/2026), sinon le rendu
+    if not tz.exists():
+        tz = work / "renders" / "teaser.mp4"
     if tz.exists():
         _copy(tz, g / "2_Teaser" / f"AI_Corner_{num}_teaser.mp4", done)
     tv = work / "livrables" / "teaser_vertical_9x16.mp4"
@@ -286,9 +288,18 @@ def build(brand, video: Path, work: Path) -> tuple[Path, list[tuple[str, str, st
     t = work / "episode" / f"{stem.split('_')[0]}_teaser_final.mp4"
     if not t.exists():   # E24 (02/12/2026) : seul E23 avait ce fichier, fait à la main ; sinon le teaser rendu par `episode-render`
         t = work / "renders" / "teaser.mp4"
+    # teaser HORIZONTAL avec la même couverture que le vertical en 1re image (Arthur, 08/12/2026 : « fais la même cover pour le teaser
+    # horizontal ») : `lab_couverture_teaser --horizontal` puis `prepend_cover` sur une copie (le teaser de l'épisode n'est pas touché)
+    cov_h = work / "couverture_teaser" / "teaser_couverture_16x9.png"
+    if (work / "livrables" / "teaser_16x9.mp4").exists():
+        t = work / "livrables" / "teaser_16x9.mp4"
     if t.exists():
         _copy(t, out / "5_teaser" / "teaser.mp4", done)
-        rows.append((OK, "teaser", "inclus au début de l'épisode ; ici à part si besoin"))
+        if cov_h.exists():
+            _copy(cov_h, out / "5_teaser" / "teaser_couverture.png", done)
+        rows.append((OK if t.parent.name == "livrables" else WARN, "teaser",
+                     "inclus au début de l'épisode ; ici à part, avec sa couverture en 1re image" if t.parent.name == "livrables"
+                     else "inclus au début de l'épisode ; ici à part, PAS de couverture (`lab_couverture_teaser --horizontal`)"))
         # ses 3 textes, comme un short (Arthur, 19/11/2026) : écrits par `posts` dans teaser_clip.json
         tj = work / "teaser_clip.json"
         tc = json.loads(tj.read_text(encoding="utf-8")) if tj.exists() else {}

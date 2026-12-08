@@ -7,7 +7,8 @@ Planche d'essai : 4 designs 1080 x 1920, même famille que la miniature des shor
 Lora italique jaune, logo AI Partners en haut, logo de l'invité en bas), avec un repère « TEASER » et un fond nettement différent.
 Texte gardé dans la zone sûre centrale (grille Instagram recadrée en 3:4, boutons TikTok en bas à droite).
 EXPLORATION : non branché sur le pipeline. Sortie : EPISODES/<marque>/<épisode>/travail/couverture_teaser/.
-Lancer : python -m clipper.lab_couverture_teaser --episode E24 [--split] [--final A|B|C|D|D1..D4]
+Lancer : python -m clipper.lab_couverture_teaser --episode E24 [--split] [--final A|B|C|D|D1..D4] [--horizontal]
+(--horizontal : même couverture en 16:9 pour le teaser horizontal -> teaser_couverture_16x9.png)
 Choix E24 (Arthur, 08/12/2026) : D3 (l'invitée en haut, Thomas en bas, bandeau bleu nuit au milieu).
 """
 from __future__ import annotations
@@ -127,6 +128,29 @@ def design_split(v: int, d: dict) -> str:
                    + "</div></body></html>")
 
 
+def design_h(d: dict, w: int = 1920, h: int = 1080) -> str:
+    """Même couverture que D3 pour le teaser HORIZONTAL 16:9 (Arthur, 08/12/2026 : « fais la même cover pour le teaser horizontal ») :
+    l'invitée à gauche, Thomas à droite (photos serrées, hauteur entière de la caméra), bandeau bleu nuit au milieu avec le logo
+    AI Partners, « TEASER », le titre et « Nouvel épisode avec <logo> ». Aucun texte ni logo sur un visage."""
+    logo = _uri(BRAND / "assets" / "logo.png")
+    bw = 820                                               # largeur du bandeau central
+    pw = (w - bw) // 2
+    inv = (f"<span style='background:#fff;border-radius:999px;padding:12px 28px;display:inline-flex'>"
+           f"<img src='{_uri(d['invite'])}' style='display:block;height:34px'></span>") if d["invite"] else ""
+    avec = (f"<div style='display:flex;align-items:center;justify-content:center;gap:20px;color:#fff;font-weight:700;font-size:23px;"
+            f"letter-spacing:.14em'>NOUVEL ÉPISODE AVEC {inv}</div>")
+    title = f"<div style='{TITLE.format(fs=66)};text-shadow:none;padding:0 50px'>{d['titre2']}</div>"
+    photo = (lambda src, left: f"<img src='{src}' style='position:absolute;left:{left}px;top:0;width:{pw}px;height:{h}px;"
+             f"object-fit:cover;object-position:50% 50%'>")
+    return (f"<html><head><meta charset='utf-8'><style>{_fonts()}body{{margin:0}}.c{{position:relative;width:{w}px;height:{h}px;"
+            f"overflow:hidden;font-family:M;background:{NAVY}}}</style></head><body><div class='c'>"
+            + photo(_uri(d["crop_guest_h"]), 0) + photo(_uri(d["crop_host_h"]), w - pw)
+            + f"<div style='position:absolute;top:0;bottom:0;left:{pw}px;width:{bw}px;background:{NAVY};display:flex;flex-direction:column;"
+              f"align-items:center;justify-content:center;text-align:center;gap:36px;box-shadow:0 0 50px rgba(0,0,0,.45)'>"
+              f"<img src='{logo}' style='height:46px;margin-bottom:24px'>{_badge()}{title}{avec}</div>"
+            + "</div></body></html>")
+
+
 def main(episode: str = "E24") -> Path:
     from PIL import Image, ImageDraw, ImageFont
     ep = next((ROOT / "EPISODES" / "ai-corner").glob(f"{episode}_*"))
@@ -180,6 +204,22 @@ def main(episode: str = "E24") -> Path:
         return p
     d["crop_host"] = tight(d["fond_host"], d["host_cut"], "fond_animateur_serre.jpg")
     d["crop_guest"] = tight(d["fond"], d["guest_cut"], "fond_invite_serre.jpg")
+    def tight_h(src: Path, cutout: Path, name: str, width: int = 550) -> Path:
+        """Bande verticale (550 / 1080) de l'image de la caméra, centrée sur la tête : pour la couverture 16:9."""
+        import numpy as np
+        a = np.array(Image.open(cutout).split()[3]) > 128
+        top = int(np.where(a.any(1))[0][0])
+        cx = int(np.where(a[top:top + 260].any(0))[0].mean())
+        im = Image.open(src).convert("RGB")
+        cw = int(im.height * width / 1080)
+        x0 = max(0, min(im.width - cw, cx - cw // 2))
+        p = out / name
+        im.crop((x0, 0, x0 + cw, im.height)).save(p, quality=95)
+        return p
+    d["crop_host_h"] = tight_h(d["fond_host"], d["host_cut"], "fond_animateur_vertical.jpg")
+    d["crop_guest_h"] = tight_h(d["fond"], d["guest_cut"], "fond_invite_vertical.jpg")
+    if "--horizontal" in sys.argv:                         # couverture du teaser 16:9, même design que D3
+        return _shot(design_h(d), out / "teaser_couverture_16x9.png", size=(1920, 1080))
     if "--split" in sys.argv:                              # variantes du design D
         files = [_shot(design_split(v, d), out / f"design_D{v}.png") for v in (1, 2, 3, 4)]
         tw, th = 360, 640
