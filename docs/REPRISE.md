@@ -1,3 +1,14 @@
+# E24 ElevenLabs (Shana Inch) : nouveautés du 08/12/2026
+
+- Lien YouTube de l'épisode https://youtu.be/iQRJl4WHaqY mis partout (posts, carrousel, mail HubSpot, `clips.json` -> `release`).
+- Nouveau livrable : **teaser vertical** (codes du teaser en 9:16, outro des shorts, couverture D3 en 1re image) ; et le **teaser
+  horizontal** livré à part a maintenant la même couverture en 16:9 (les deux interlocuteurs se regardent : règle générale).
+- **Post LinkedIn de Thomas du teaser** = annonce de l'épisode (modèle Coty / Mendo dans `posts.md`) ; E24 réécrit.
+- Teaser horizontal posté dans Slack #marketing avec Carol-Ann taguée (08/12). Teaser vertical pas encore envoyé.
+- Drive : 3 vidéos du dossier invité illisibles à la vérification (épisode complet, shorts 3 et 4 de `6_pour_validation_invite/`) :
+  à recopier une par une (`cp` puis `cmp`) si elles sont abîmées.
+- Encore en ÉCHEC qa / textes à relire pour plusieurs shorts (voir `LIVRABLES/LISEZMOI.md`) ; mail : `newsletter --final` à faire.
+
 # E24 ElevenLabs (Shana Inch) : où on en est (30/11/2026, soir)
 
 Base : `EPISODES/ai-corner/E24_shana-inch_elevenlabs/`, `--input E24_shana-inch_elevenlabs.mp4`, options d'épisode :

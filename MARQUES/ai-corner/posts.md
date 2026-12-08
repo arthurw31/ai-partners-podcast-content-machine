@@ -322,6 +322,61 @@ The core idea: AI transformation is no longer a tech transformation. It's a huma
 
 👉 Watch the full episode with Nicolas Comestaz on the AI PARTNERS YouTube channel, or listen on Spotify and Ausha. Links in the comments 👇
 
+## Post LinkedIn de Thomas du TEASER (français) : annonce de l'épisode (Arthur, 08/12/2026)
+
+« Pour le texte de Thomas Spitz pour les teasers, tu mets sous cette forme » : le post de Thomas qui accompagne le TEASER n'est
+PAS un post de short (pas de « trois moments forts » ni de CTA avec lien). C'est Thomas qui annonce l'épisode, à la 1re personne,
+180 à 250 mots, dans la forme des deux posts publiés ci-dessous (Coty E23, Mendo E22). Structure :
+1. **Accroche en une ligne, en deux temps** : « Donner accès à l'IA, c'est facile. La faire produire de la valeur, beaucoup
+   moins. », « L'adoption de l'IA ne se décrète pas. Elle se construit. »
+2. **La tension** en un court paragraphe : un fait fort dit dans l'épisode (chiffre, exemple), puis l'enjeu (« C'est tout l'enjeu
+   que nous voyons chez nos clients en ce moment : … ») ; ou une phrase courte qui prolonge l'accroche.
+3. **« J'ai eu le plaisir de recevoir <Prénom Nom>, <Rôle> chez <Entreprise>, dans le nouvel épisode d'AI Corner, pour … »**
+   (comprendre comment…, échanger sur…). Nom de l'invité et de l'entreprise en clair : Thomas les mentionne avec @ en publiant.
+4. **Les thèmes de TOUT l'épisode en une phrase**, séparés par des virgules et finis par « … » (« Programme d'adoption SuperCharge
+   with AI, modèle Hub & Spoke, AI Board… »), puis une phrase sur ce que l'invité partage (« <Prénom> partage sans détour ce qui
+   a fonctionné et ce qui reste à construire. ») ou ce qu'on a exploré. Thèmes pris dans les chapitres et le mail de l'épisode.
+5. **L'idée à retenir** : « Ce que je retiens de notre échange : … » ou « Et surtout, pourquoi … » (l'idée centrale de l'invité,
+   fidèle à ce qu'il dit). Facultatif ensuite : « Un échange passionnant sur … ».
+6. **Le remerciement, en tutoyant** : « Merci <Prénom> pour ta vision et la franchise de ton retour d'expérience ! »
+7. **La fin, sans URL** (les liens vont en commentaire) : « Épisode complet sur la chaîne YouTube AI PARTNERS, Spotify et Ausha.
+   Liens en commentaire 👇 » ou « 🎙️ Retrouvez notre conversation dans le dernier épisode d'AI Corner 👇 ».
+
+### Post de Thomas du teaser de référence 1 (E23, Coty)
+
+Donner accès à l'IA, c'est facile. La faire produire de la valeur, beaucoup moins.
+
+Chez Coty, plus de 3 000 agents IA ont vu le jour en quelques mois. Une vraie réussite d'adoption. Mais en y regardant de plus près, on retrouve parfois 10 agents qui font exactement la même chose d'un marché à l'autre. C'est tout l'enjeu que nous voyons chez nos clients en ce moment : passer de l'expérimentation à la structuration.
+
+J'ai eu le plaisir de recevoir Nicolas Comestaz, Head of the Data & AI Center of Excellence chez Coty, dans le nouvel épisode d'AI Corner, pour comprendre comment un leader mondial de la beauté déploie l'IA à grande échelle avec Microsoft Copilot.
+
+Programme d'adoption SuperCharge with AI, modèle Hub & Spoke, AI Board, passage d'un bottom-up contrôlé à un agenda top-down porté par le leadership… Nicolas partage sans détour ce qui a fonctionné et ce qui reste à construire.
+
+Ce que je retiens de notre échange : la transformation IA n'est plus une transformation tech. C'est une transformation humaine et de process, qui demande de repenser les façons de travailler de A à Z, pas d'ajouter une couche d'IA sur l'existant.
+
+Merci Nicolas pour ta vision et la franchise de ton retour d'expérience !
+
+Épisode complet sur la chaîne YouTube AI PARTNERS, Spotify et Ausha. Liens en commentaire 👇
+
+### Post de Thomas du teaser de référence 2 (E22, Mendo)
+
+L'adoption de l'IA ne se décrète pas. Elle se construit.
+
+Et donner accès aux meilleurs outils ne suffit pas à transformer une organisation.
+
+J'ai eu le plaisir de recevoir Quentin Amaudry, Co-founder & CEO de Mendo, dans le dernier épisode d'AI Corner, pour échanger sur l'un des plus grands défis des entreprises aujourd'hui : comment faire de l'adoption de l'IA une véritable capacité organisationnelle ?
+
+Formation continue, rôle des managers, culture de l'expérimentation, agents IA, évolution des métiers… Nous avons exploré les leviers qui permettent de passer de l'utilisation ponctuelle de l'IA à une transformation durable des façons de travailler.
+
+Et surtout, pourquoi les entreprises doivent désormais développer un véritable « muscle d'adoption », capable de s'adapter à une technologie qui évolue chaque semaine.
+
+Un échange passionnant sur les transformations en cours et ce qui nous attend dans les 18 prochains mois.
+
+Merci Quentin pour ton regard et la richesse de nos échanges !
+
+🎙️ Retrouvez notre conversation dans le dernier épisode d'AI Corner 👇
+
+
 ## Posts proposés à l'invité avec le TEASER (Arthur, 02/12/2026 : « celui de l'invité et celui de l'entreprise de l'invité »)
 
 Deux posts de plus, rangés dans le dossier `6_pour_validation_invite` que l'équipe partage à l'invité : l'invité les publie tels quels

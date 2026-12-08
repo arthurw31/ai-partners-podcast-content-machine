@@ -406,6 +406,13 @@ def test_textes_de_publication():
     for needle in ("tiret cadratin", "hashtag", "entre", "emoji", "lien", "abonnement"):
         assert needle in why, (needle, why)
     assert "manquant" in " ".join(check_texts({"linkedin_post": "x"}, pub, ""))
+    # 08/12/2026, Arthur : « pour le texte de Thomas Spitz pour les teasers, tu mets sous cette forme » (annonce d'épisode, liens en
+    # commentaire) : pas d'URL exigée dans les posts LinkedIn du teaser, forme « J'ai eu le plaisir de recevoir … » contrôlée
+    tz = dict(c, index=99, linkedin_post="New AI Corner episode is now live 🎙️ Links in the comments 👇",
+              linkedin_thomas_fr="Accroche.\n\nJ'ai eu le plaisir de recevoir X, CEO de Y, dans le nouvel épisode d'AI Corner.\n\nLiens en commentaire 👇")
+    assert check_texts(tz, pub, url) == [], check_texts(tz, pub, url)
+    why = " ".join(check_texts(dict(tz, linkedin_thomas_fr="Trois moments forts. 🎬 " + url), pub, url))
+    assert "forme d'annonce" in why and "pas d'URL" in why, why
     # 19/11/2026, Arthur : « pour chaque short et teaser : un texte en anglais pour le LinkedIn d'AI Partners, un en français pour
     # Insta / YouTube, et un en français pour le LinkedIn de Thomas, comme si Thomas parlait »
     from clipper.posts import SYSTEM_PROMPT, TEXT_KEYS

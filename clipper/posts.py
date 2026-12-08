@@ -65,6 +65,11 @@ Règles absolues :
   Son `linkedin_post` (anglais, page AI PARTNERS) suit la forme « Post LinkedIn AI PARTNERS du TEASER » du brief (annonce du
   nouvel épisode, ≈ 300 mots, « We cover: » et 6 puces ▪️ couvrant tout l'épisode, « The core idea: »), pas la méthode d'un
   short (Arthur, 02/12/2026).
+  Son `linkedin_thomas_fr` (français, profil de Thomas) suit la forme « Post LinkedIn de Thomas du TEASER » du brief (annonce
+  de l'épisode à la 1re personne : accroche en deux temps, « J'ai eu le plaisir de recevoir <Invité>, <Rôle> chez <Entreprise>,
+  dans le nouvel épisode d'AI Corner, pour… », les thèmes de TOUT l'épisode en une phrase « A, B, C… », « Ce que je retiens de
+  notre échange : … », « Merci <Prénom> pour… ! », puis « Liens en commentaire 👇 », SANS URL), pas la méthode d'un short
+  (Arthur, 08/12/2026). Thèmes et faits : chapitres et points du mail fournis dans « Contenu de l'épisode », rien d'autre.
   Le teaser a en plus DEUX posts proposés à l'invité (Arthur, 02/12/2026, modèle « Communication AI Corner ») :
   `linkedin_company_en` = le post LinkedIn de L'ENTREPRISE INVITÉE en ANGLAIS, à sa voix (« our GTM Director, <Invité>, joins
   Thomas Spitz… », 4 puces ▪️ de faits dits dans l'épisode, la conviction, « Thank you to AI PARTNERS and Thomas Spitz for
@@ -77,6 +82,26 @@ Règles absolues :
 - Les sauts de ligne sont des `\\n` dans la chaîne JSON.
 - Réponds UNIQUEMENT avec un objet JSON valide de la forme :
 {"posts": [{"index": 1, "variant": "citation|constat|question", "linkedin_post": "…", "linkedin_thomas_fr": "…", "social_post_fr": "…"}]}"""
+
+
+def _episode_context(ep: Path) -> str:
+    """Chapitres (description YouTube) et 4 points du mail (newsletter/contenu.json) : le teaser ne montre que quelques moments,
+    ses posts d'annonce parlent de TOUT l'épisode (Arthur, 08/12/2026)."""
+    out = []
+    d = ep / "episode" / "description_youtube.md"
+    if d.exists():
+        txt = d.read_text(encoding="utf-8")
+        out.append("Chapitres :\n" + (txt.split("## Chapitres", 1)[1].strip() if "## Chapitres" in txt else txt.strip())[:2500])
+    n = ep / "newsletter" / "contenu.json"
+    if n.exists():
+        try:
+            c = json.loads(n.read_text(encoding="utf-8"))
+            pts = "\n".join(f"- {x.get('title', '')} : {x.get('text', '')}" for x in c.get("program") or [])
+            out.append(f"Mail de l'épisode (vérifié sur la transcription) :\nAccroche : {c.get('hook', '')}\n{pts}\n"
+                       f"Ce que Thomas retient : {c.get('closing', '')}")
+        except (ValueError, OSError):
+            pass
+    return "\n\n".join(out)
 
 
 def _clip_text(transcript: dict, clip: dict, host: str = "", guest: str = "") -> str:
@@ -158,6 +183,7 @@ def write_posts(brand: Brand, ep: Path, clips: dict, transcript: dict, episode_u
             f"- durée : {c.get('duration', 0):.0f}s\n"
             f"- transcription (avec qui parle) :\n{_clip_text(transcript, c, str(pub.get('host_name') or ''), guest)}\n"
         )
+    episode_ctx = _episode_context(ep) if any(int(c["index"]) == 99 for c in todo) else ""
     user = f"""## Brief posts de la marque « {cfg.name} »
 {brief}
 
@@ -175,7 +201,7 @@ def write_posts(brand: Brand, ep: Path, clips: dict, transcript: dict, episode_u
 
 ## Les clips
 {chr(10).join(clips_txt)}
-"""
+""" + (f"\n## Contenu de l'épisode (pour les posts du TEASER : thèmes et faits de tout l'épisode)\n{episode_ctx}\n" if episode_ctx else "")
     data = ask_json(SYSTEM_PROMPT, user, model=str(pub.get("llm_model") or cfg.selection.llm_model),
                     backend=str(pub.get("llm_backend") or cfg.selection.llm_backend), max_tokens=8000)
     (ep / "llm_posts_raw.json").write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -323,8 +349,16 @@ def check_texts(c: dict, pub: dict, episode_url: str = "") -> list[str]:
     url = episode_url or str(pub.get("episode_url") or "")
     if url:
         for k in ("linkedin_post", "linkedin_thomas_fr"):
+            if int(c.get("index") or 0) == 99:    # teaser : annonce d'épisode, « Liens en commentaire 👇 » (02/12 et 08/12/2026)
+                continue
             if c.get(k) and url not in c[k]:
                 out.append(f"{k} : lien de l'épisode absent")
+    if int(c.get("index") or 0) == 99:
+        th = c.get("linkedin_thomas_fr") or ""
+        if th and "plaisir de recevoir" not in th:
+            out.append("linkedin_thomas_fr (teaser) : pas la forme d'annonce (« J'ai eu le plaisir de recevoir … »)")
+        if th and re.search(r"https?://", th):
+            out.append("linkedin_thomas_fr (teaser) : pas d'URL, les liens vont en commentaire")
     en = (c.get("linkedin_post") or "").lower()
     if len(re.findall(r"\b(les|des|une|est|nous|pour)\b", en)) > 6:
         out.append("linkedin_post : semble contenir du français (il doit être en anglais)")
