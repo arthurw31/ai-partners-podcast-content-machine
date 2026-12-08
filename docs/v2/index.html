@@ -33,7 +33,7 @@ header.top h1 b { color: var(--blue); }
 header.top .crumb { flex: 1; min-width: 0; font-size: 14px; color: #C9D3F5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 header.top .crumb button { background: none; border: 0; color: #fff; font: inherit; cursor: pointer; padding: 0; text-decoration: underline; }
 header.top a { color: #C9D3F5; font-size: 13px; white-space: nowrap; }
-main { max-width: 1180px; margin: 0 auto; padding: 24px 16px 60px; }
+main { max-width: 1340px; margin: 0 auto; padding: 24px 16px 60px; }
 
 /* ---------- vue d'ensemble ---------- */
 .intro { display: flex; flex-wrap: wrap; gap: 16px 28px; align-items: flex-end; justify-content: space-between; margin-bottom: 22px; }
@@ -51,7 +51,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 24px 16px 60px; }
 .pill b { display: block; font-size: 15px; }
 .down { width: 2px; height: 26px; background: #9AA6BF; position: relative; }
 .down::after { content: ""; position: absolute; left: -5px; bottom: -2px; border: 6px solid transparent; border-top-color: #9AA6BF; border-bottom: 0; }
-.fan { width: 100%; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; position: relative; padding-top: 18px; }
+.fan { width: 100%; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 14px; position: relative; padding-top: 18px; }
 .fan::before { content: ""; position: absolute; top: 0; left: 10%; right: 10%; height: 2px; background: #9AA6BF; }
 .fan.out { padding-top: 0; padding-bottom: 18px; }
 .fan.out::before { top: auto; bottom: 0; }
@@ -102,7 +102,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 24px 16px 60px; }
 .lane > header small { white-space: nowrap; font-size: 11px; font-weight: 800; letter-spacing: .12em; color: var(--blue); text-transform: uppercase; }
 .lane.row .fsteps { flex-direction: row; flex-wrap: wrap; align-items: stretch; }
 .lane.row .fs { flex: 1 1 180px; }
-.lanes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 30px; align-items: start; }
+.lanes { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 24px; align-items: start; }
 .fsteps { display: flex; flex-direction: column; gap: 8px; }
 .fs { text-align: left; font: inherit; cursor: pointer; border: 1.5px solid var(--auto-bd); background: var(--auto-bg); color: var(--auto-tx);
       border-radius: 11px; padding: 7px 9px; font-size: 12.5px; font-weight: 700; line-height: 1.3; display: flex; gap: 6px; align-items: baseline; }
@@ -174,7 +174,7 @@ details.tech[open] summary { margin-bottom: 10px; }
 .why { font-size: 13px; color: var(--team-tx); background: var(--team-bg); border-radius: 10px; padding: 8px 10px; line-height: 1.45; }
 
 @media (max-width: 980px) {
-  .fan { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-top: 0; }
+  .fan { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); padding-top: 0; }
   .fan::before, .fan > .card::before, .fan > .card::after { display: none; }
   .fan.out { padding-bottom: 0; }
   .fan .card:last-child:nth-child(odd) { grid-column: 1 / -1; }
@@ -183,7 +183,7 @@ details.tech[open] summary { margin-bottom: 10px; }
   .panel { position: static; max-height: none; }
 }
 @media (max-width: 560px) {
-  .fan { grid-template-columns: minmax(0, 1fr); }
+  .fan { grid-auto-flow: row; grid-template-columns: minmax(0, 1fr); }
   header.top a { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { #detail.opening { transition: none; } .card, .step { transition: none; } }
@@ -321,7 +321,7 @@ details.tech[open] summary { margin-bottom: 10px; }
 
   /* schéma complet : tous les process côte à côte ; dépendances (P.milestones) en pointillés orange. L'ordre des colonnes met
      « Titre puis miniature » au milieu, entre les process qu'il débloque, pour que les pointillés traversent le moins possible. */
-  const FULL_ORDER = ["shorts", "episode", "titre", "mail", "carrousel"];
+  const FULL_ORDER = ["shorts", "episode", "titre", "mail", "carrousel", "article"];
   function full() {
     const el = document.getElementById("detail");
     const MS = P.milestones || [];

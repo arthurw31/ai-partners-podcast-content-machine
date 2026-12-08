@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parent.parent
 V2 = ROOT / "docs" / "v2"
 SOURCES = [V2 / "process.js", V2 / "index.html"]
 SHA = V2 / "images.sha256"
-SHOTS = [("", 1300, V2 / "apercu.png"), ("#tout", 1400, V2 / "schema_complet.png")]
+SHOTS = [("", 1440, V2 / "apercu.png"), ("#tout", 1560, V2 / "schema_complet.png")]
 BG = (244, 246, 251)                      # fond de la page (--bg) : rogné sous le contenu
 
 

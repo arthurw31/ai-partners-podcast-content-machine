@@ -604,6 +604,19 @@ def test_livraison_fait_des_liens_pas_des_copies():
     assert src.exists()
 
 
+def test_article_de_blog_toujours_en_francais_et_en_anglais():
+    """08/12/2026, Arthur : « rajoute la création d'article dans le workflow général ; il faut qu'à chaque fois ce soit un
+    article en français et en anglais ». La méthode est dans le dépôt (MARQUES/ai-corner/article.md), le skill et le schéma
+    ont la colonne, et `livraison` range les deux langues dans 7_article_blog/ (une seule langue = à revoir)."""
+    root = Path(__file__).resolve().parents[1]
+    method = (root / "MARQUES/ai-corner/article.md").read_text(encoding="utf-8")
+    assert "français ET anglais" in method and (root / "MARQUES/ai-corner/references/article_E23_coty.md").exists()
+    assert "article_FR.md" in (root / ".claude/skills/podcast-clips/SKILL.md").read_text(encoding="utf-8")
+    assert 'id: "article"' in (root / "docs/v2/process.js").read_text(encoding="utf-8")
+    src = (root / "clipper/livraison.py").read_text(encoding="utf-8")
+    assert "7_article_blog" in src and 'for l in ("FR", "EN")' in src
+
+
 def test_reecoute_ne_remplace_jamais_un_mot_de_sens():
     """30/11/2026, teaser E24 : la réécoute de contrôle entendait « Il n'y a » et remplaçait « Une IA, » de la
     transcription : « Une IA, absolument pas » s'affichait « Il n'y a absolument pas » (Arthur : « crée un système qui

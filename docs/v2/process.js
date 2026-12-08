@@ -5,7 +5,7 @@
 // Durées : ordres de grandeur mesurés sur E22 / E23 (épisode de ~52 min), calcul sur le PC sans carte graphique.
 window.PROCESS = {
   title: "AI Partners Podcast Content Machine",
-  tagline: "Un tournage déposé devient 4 shorts, l'épisode monté, son titre et sa miniature, un carrousel LinkedIn et un mail de Thomas.",
+  tagline: "Un tournage déposé devient 4 shorts, l'épisode monté, son titre et sa miniature, un carrousel LinkedIn, un mail de Thomas et un article de blog en français et en anglais.",
   input: { title: "Rushs du tournage", text: "3 caméras + le micro, déposés dans DEPOT/" },
 
   // Rendez-vous entre process : une validation de l'équipe qui débloque une étape ailleurs. Seule source des dépendances
@@ -264,7 +264,35 @@ window.PROCESS = {
     },
 
     {
-      id: "livraison", num: 7, title: "Livraison", group: "end",
+      id: "article", num: 7, title: "Article de blog FR + EN", group: "main",
+      pitch: "Claude tire de l'épisode un article de blog optimisé pour la recherche, en français et en anglais.",
+      deliverable: "Article FR + EN en brouillon dans Webflow",
+      duration: "≈ 20 min de rédaction",
+      status: { level: "ok", text: "Fait sur E23 et E24 ; intégré au process le 08/12/2026" },
+      summary: "L'épisode devient un article du site, construit seulement sur ce qui a été dit, autour du mot-clé que les gens cherchent. Toujours deux langues.",
+      improve: ["Volumes des mots-clés mesurés seulement si DataForSEO est connecté.", "Liens des shorts et image de couverture ajoutés à la main dans Webflow."],
+      steps: [
+        { actor: "claude", title: "Claude lit l'épisode", short: "Thèmes les plus discutés, échanges entre Thomas et l'invité, noms corrigés.",
+          details: ["La transcription est la seule source : aucun chiffre ni lien externe.", "Carte des thèmes avec leur part de l'épisode ; un thème cité en passant est écarté."],
+          files: ["MARQUES/ai-corner/article.md"] },
+        { actor: "claude", title: "Mots-clés et plan", short: "Le mot-clé que les gens cherchent, 7 questions, 4 questions fréquentes.",
+          details: ["Les mots-clés changent les mots, jamais les faits.", "Chaque partie porte un échange entre Thomas et l'invité."],
+          files: ["travail/article/plan.md"] },
+        { actor: "equipe", title: "L'équipe valide le plan", short: "Angle, questions, noms et chiffres à confirmer." },
+        { actor: "claude", title: "Claude écrit l'article en français ET en anglais", short: "Chacun écrit dans sa langue, même structure, ≈ 1 300 mots.",
+          origin: "Arthur, 08/12/2026 : « il faut qu'à chaque fois, ce soit un article en français et en anglais ».",
+          files: ["travail/article/article_FR.md", "travail/article/article_EN.md"] },
+        { actor: "claude", title: "Vérification des faits", short: "Chaque chiffre, nom et avis retrouvé dans la transcription, attribué au bon interlocuteur.",
+          checks: ["Chiffre ou avis absent de l'épisode : retiré.", "Seuls liens : l'épisode, les pages du site AI Partners, la réservation.", "Jamais de tiret « — »."],
+          files: ["travail/article/paquet_publication.md"], loop: { to: 3, label: "à corriger : Claude réécrit" } },
+        { actor: "claude", title: "Brouillon dans Webflow", short: "Version anglaise et variante française, jamais publiées par Claude." },
+        { actor: "equipe", title: "L'équipe complète et publie", short: "Image, liens des shorts, date, accord de l'invité sur ses chiffres." },
+        { actor: "livrable", title: "Article FR + EN", short: "En ligne sur le blog, copié dans LIVRABLES/7_article_blog/." }
+      ]
+    },
+
+    {
+      id: "livraison", num: 8, title: "Livraison", group: "end",
       pitch: "Toutes les versions finales dans un seul dossier, avec l'état de chaque livrable.",
       deliverable: "Dossier LIVRABLES/ à copier sur le Drive",
       duration: "quelques secondes",

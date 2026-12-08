@@ -12,6 +12,8 @@ finales de chaque livrable, pour qu'on n'ait plus qu'à le copier dans le Drive 
     5_teaser/                teaser .mp4, teaser vertical (9:16) + sa couverture, textes
     6_pour_validation_invite/  À PARTAGER À L'INVITÉ (lien du dossier Drive) : épisode, teaser, shorts et posts de communication,
                              nommés pour lui (Arthur, 02/12/2026 : « tous les éléments à envoyer à l'invité pour qu'ils checkent »)
+    7_article_blog/          article GEO du site, en FRANÇAIS ET EN ANGLAIS (article_FR.md, article_EN.md) + paquet_publication.md
+                             (title, meta, slug, schéma, image, vérification des faits) ; brouillon déjà créé dans Webflow (08/12/2026)
 
 Le pipeline n'écrit JAMAIS dans LIVRABLES : seule cette commande le fait, à partir de travail/. Chaque élément est contrôlé
 (QA OK, miniature et titre validés par l'équipe, carrousel / newsletter / posts plus récents que les choix dont ils
@@ -329,6 +331,20 @@ def build(brand, video: Path, work: Path) -> tuple[Path, list[tuple[str, str, st
     # à l'invité pour qu'ils checkent que tout est bon ; classe bien avec des noms de dossier compréhensibles pour l'invité »)
     rows.extend(_guest_folder(work, out, done, clips, title, stem))
 
+    # ---- 7. article de blog GEO, toujours en français ET en anglais (Arthur, 08/12/2026 : « rajoute la création d'article dans le
+    # workflow général ; il faut qu'à chaque fois ce soit un article en français et en anglais »)
+    art = work / "article"
+    langs = [l for l in ("FR", "EN") if (art / f"article_{l}.md").exists()]
+    for f in [f"article_{l}.md" for l in langs] + ["paquet_publication.md"]:
+        if (art / f).exists():
+            _copy(art / f, out / "7_article_blog" / f, done)
+    if len(langs) == 2:
+        rows.append((OK, "article de blog (FR + EN)", "article_FR.md, article_EN.md et paquet de publication"))
+    elif langs:
+        rows.append((WARN, "article de blog (FR + EN)", f"il manque la version {'EN' if langs == ['FR'] else 'FR'} : l'article se fait toujours dans les deux langues"))
+    else:
+        rows.append((MISSING, "article de blog (FR + EN)", "pas encore fait (méthode : MARQUES/<marque>/article.md)"))
+
     # ---- ménage : ce qui n'est plus un livrable actuel (copies seulement)
     keep = {p.resolve() for p in done}
     for f in sorted(out.rglob("*"), reverse=True):
@@ -351,7 +367,9 @@ def build(brand, video: Path, work: Path) -> tuple[Path, list[tuple[str, str, st
               "  `instagram_tiktok_youtube_FR.txt` pour Instagram, TikTok et YouTube Shorts (à coller tels quels, sans tiret cadratin).",
               "- `3_carrousel_linkedin/` : le PDF en document LinkedIn, avec `post_linkedin.md` (le lien est dans le post).",
               "- `4_newsletter/` : le mail de Thomas (`email.html`, objet dans `objet.txt`) — à envoyer après la mise en ligne.",
-              "- `5_teaser/` : le teaser seul (il est déjà au début de l'épisode) et ses 3 textes, comme pour un short."]
+              "- `5_teaser/` : le teaser seul (il est déjà au début de l'épisode) et ses 3 textes, comme pour un short.",
+              "- `7_article_blog/` : l'article du site en français et en anglais (brouillon déjà dans Webflow) ; image, liens des shorts",
+              "  et date à compléter dans Webflow avant de publier."]
     # jamais de tiret cadratin dans un texte écrit pour l'équipe (Arthur, 14/10/2026)
     text = re.sub("\\s*[\u2014\u2013]\\s*", ", ", "\n".join(lines) + "\n")
     (out / "LISEZMOI.md").write_text(text, encoding="utf-8")

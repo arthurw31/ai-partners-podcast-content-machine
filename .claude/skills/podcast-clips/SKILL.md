@@ -1,9 +1,9 @@
 ---
 name: podcast-clips
-description: Pilote tout le process AI Corner avec le framework « clipper » de ce dépôt, des rushs d'un tournage (3 caméras MP4 + audio WAV déposés dans DEPOT/) jusqu'à tous les livrables, en cinq colonnes parallèles — 4 shorts verticaux montés + leur post LinkedIn (10 passages proposés, l'équipe en choisit 4, contrôle qualité, validation, rendu, outro avec la miniature), l'épisode complet monté avec son teaser (dérushage, aperçu, contrôle qualité, validation, rendu 1080p), le titre puis la miniature YouTube (5 titres en texte, l'équipe en choisit un, puis 4 miniatures, l'équipe en choisit une), le carrousel LinkedIn (3 angles proposés, l'équipe en choisit un, slides rédigées et rendues dans la charte AI Partners, CTA « réserver un échange »), le mail podcast de Thomas (newsletter écrite à la 1re personne, mise en page, validée par l'équipe). Déclencher sur « clip », « short », « reel », « découpe mon podcast », « fais des extraits », « nouveau podcast », « monte l'épisode », « teaser », « titre de l'épisode », « miniature », « carrousel », « carousel LinkedIn », « newsletter », « mail de Thomas », « /podcast-clips », ou dès que des rushs ou un épisode sont déposés dans DEPOT/.
+description: Pilote tout le process AI Corner avec le framework « clipper » de ce dépôt, des rushs d'un tournage (3 caméras MP4 + audio WAV déposés dans DEPOT/) jusqu'à tous les livrables, en six colonnes parallèles — 4 shorts verticaux montés + leur post LinkedIn (10 passages proposés, l'équipe en choisit 4, contrôle qualité, validation, rendu, outro avec la miniature), l'épisode complet monté avec son teaser (dérushage, aperçu, contrôle qualité, validation, rendu 1080p), le titre puis la miniature YouTube (5 titres en texte, l'équipe en choisit un, puis 4 miniatures, l'équipe en choisit une), le carrousel LinkedIn (3 angles proposés, l'équipe en choisit un, slides rédigées et rendues dans la charte AI Partners, CTA « réserver un échange »), le mail podcast de Thomas (newsletter écrite à la 1re personne, mise en page, validée par l'équipe), l'article de blog GEO en français ET en anglais (plan validé par l'équipe, brouillon Webflow). Déclencher sur « clip », « short », « reel », « découpe mon podcast », « fais des extraits », « nouveau podcast », « monte l'épisode », « teaser », « titre de l'épisode », « miniature », « carrousel », « carousel LinkedIn », « newsletter », « mail de Thomas », « article », « article de blog », « GEO », « /podcast-clips », ou dès que des rushs ou un épisode sont déposés dans DEPOT/.
 ---
 
-# Podcast → shorts, épisode complet, titre et miniature, carrousel, mail de Thomas
+# Podcast → shorts, épisode complet, titre et miniature, carrousel, mail de Thomas, article de blog
 
 Tu pilotes le framework `clipper` (voir [CLAUDE.md](../../../CLAUDE.md), le schéma du process dans
 [README.md](../../../README.md) et le guide pratique [docs/FRAMEWORK.md](../../../docs/FRAMEWORK.md) : délais, quel fichier modifier). **Lis d'abord [docs/BONNES_PRATIQUES.md](../../../docs/BONNES_PRATIQUES.md)** :
@@ -11,7 +11,7 @@ ce qui a été validé sur E23 (le résultat de référence) et ce qu'il ne faut
 il ne tape aucune commande, tu fais tout et tu lui parles simplement (pas de jargon technique).
 
 **Le process (schéma de référence : « Vue d'ensemble » du README, sur GitHub)** : dépôt des rushs -> `rushes` ->
-`transcribe`, puis **cinq colonnes lancées en parallèle**, sans s'attendre :
+`transcribe`, puis **six colonnes lancées en parallèle**, sans s'attendre :
 
 | Colonne | Étapes | Section |
 | --- | --- | --- |
@@ -20,6 +20,7 @@ il ne tape aucune commande, tu fais tout et tu lui parles simplement (pas de jar
 | Titre puis miniature | `titles` (5 titres en texte) -> l'équipe en choisit un -> `thumbnail` (4 miniatures) -> l'équipe en choisit une | « Titre et miniature » |
 | Mail de Thomas | `newsletter` (mail écrit + mis en page) -> l'équipe valide -> `newsletter --youtube-url … --final` | « Mail podcast de Thomas » |
 | Carrousel LinkedIn | `carousel` (3 angles) -> l'équipe en choisit un -> `carousel --pick N` (slides + post, rendu PDF) -> l'équipe valide -> `carousel --final STYLE` | « Carrousel LinkedIn » |
+| Article de blog (GEO), FR + EN | plan (mots-clés, 7 questions) -> l'équipe valide -> articles FR et EN + vérification des faits -> brouillon Webflow -> l'équipe complète et publie | « Article de blog » |
 
 **Deux seules dépendances entre colonnes** (flèches en pointillés du schéma) :
 - **A** — la description YouTube de l'épisode prend le titre validé (`titles --pick`). Si l'épisode est rendu avant, la
@@ -41,9 +42,9 @@ les défauts mesurables corrigés, pour ne pas payer plusieurs relectures.
 
 **Logo clair / sombre** : le logo AI Partners en haut est choisi tout seul d'après la luminosité du haut de l'image (`clipper/logo_tone.py`) : fond sombre -> blanc, fond clair (studio très lumineux) -> noir ; une ligne « logo AI Partners : fond … » dans la sortie de `build`. Ne rien faire à la main.
 
-**Huit moments où l'humain décide** (rien ne passe sans) : les 4 passages, la validation des aperçus des shorts, la
+**Dix moments où l'humain décide** (rien ne passe sans) : les 4 passages, la validation des aperçus des shorts, la
 validation de l'aperçu de l'épisode, le titre, la miniature, l'angle du carrousel, la validation du carrousel, la
-validation du mail de Thomas. Avant chaque aperçu, la vidéo passe le contrôle
+validation du mail de Thomas, le plan de l'article, la publication de l'article. Avant chaque aperçu, la vidéo passe le contrôle
 automatique (`qa`) ; tant qu'il montre un défaut, tu corriges et tu recommences (boucle « à corriger ») avant de la
 montrer.
 
@@ -273,7 +274,7 @@ python -m clipper livraison --brand <marque> --input <fichier>
 ```
 
 Copie les versions finales dans `EPISODES/<marque>/<épisode>/LIVRABLES/` (épisode + miniature + titre et description,
-shorts + posts, carrousel, newsletter, teaser) et écrit `LISEZMOI.md` : l'état de chaque livrable (✅ / ⚠️ À REVOIR /
+shorts + posts, carrousel, newsletter, teaser, article de blog FR + EN) et écrit `LISEZMOI.md` : l'état de chaque livrable (✅ / ⚠️ À REVOIR /
 ❌ MANQUANT, avec la commande pour corriger). Relance-la après chaque retouche et donne à l'utilisateur le lien vers
 `LIVRABLES/` et ce qui reste ⚠️ ou ❌. Arborescence complète : CLAUDE.md, « Arborescence ».
 
@@ -365,6 +366,25 @@ le mail « Nostra » d'On Train. Mis en page, en français, vouvoiement. Brief :
 6. **Test d'envoi** : `newsletter … --envoi` (images + HTML sur GitHub Pages, `docs/newsletters/<E>/`), `git push`, attendre la
    mise en ligne (~1 min), puis workflow n8n « AI Corner — test newsletter » (paramètre `episode`) -> mail à soi-même ; vérifier sur
    PC ET téléphone (app Gmail) : images sans clic, 3 logos et bouton cliquables, cartes empilées sans débordement.
+
+## Article de blog GEO, en français ET en anglais (Arthur, 08/12/2026)
+
+« Rajoute la création d'article dans le workflow général […] Il faut qu'à chaque fois, ce soit un article en français et en
+anglais. » Méthode complète : [MARQUES/ai-corner/article.md](../../../MARQUES/ai-corner/article.md) (lis-la en entier avant de
+commencer) ; modèles : `MARQUES/ai-corner/references/article_E23_coty.md` et l'article E24 (`EPISODES/ai-corner/E24_*/travail/article/`).
+Pas de commande du CLI : tu écris toi-même, dans `EPISODES/<marque>/<épisode>/travail/article/`. Se lance dès que la transcription
+est prête (en parallèle des autres colonnes) ; le lien YouTube de l'épisode et les liens des shorts se complètent à la fin.
+
+1. Lire la transcription (noms corrigés), carte des thèmes avec leur poids, inventaire des échanges Thomas / invité.
+2. Mots-clés SEO (seulement pour reformuler : la transcription reste la seule source), puis `plan.md` : H1, chapeau, slug,
+   7 questions H2 avec l'échange que chacune porte, 4 FAQ, ce qui est écarté, noms et chiffres à confirmer.
+   **STOP : l'équipe valide le plan.**
+3. Rédiger `article_FR.md` ET `article_EN.md` (chacun écrit dans sa langue, même structure, ≈ 1 200 à 1 400 mots), puis le
+   tableau de vérification des faits (chaque chiffre, nom, avis -> passage de la transcription) : ce qui dérive est corrigé
+   ou retiré (boucle « à corriger »). Puis `paquet_publication.md` (title, meta, slug, JSON-LD, image, à confirmer).
+4. Après accord de l'équipe : brouillon dans Webflow (collection Blog, EN en langue principale + variante FR), jamais publié
+   par toi. L'équipe ajoute l'image, les liens des shorts et la date, fait valider les chiffres par l'invité, puis publie.
+5. `livraison` copie les deux articles et le paquet dans `LIVRABLES/7_article_blog/` (⚠️ s'il manque une langue).
 
 ## Retouches courantes
 

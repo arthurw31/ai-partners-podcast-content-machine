@@ -372,6 +372,18 @@ la valeur à la commu qui nous suit, et sur la dernière slide un call to action
 - **BRANCHÉ le 02/12/2026 (E24, Arthur : « t'as bien mis l'image en premier frame de chaque short ? », oubli corrigé)** : `python -m clipper.lab_miniatures_shorts --episode E<n> --final` (cas général : un short par clip, fond = image du rendu sans outro, mot-clé jaune = `thumb_keyword` du clip sinon mot-clé du clip présent en MOT ENTIER dans le titre, le plus à droite ; guillemets et « : ? ! » avec espace insécable) -> `travail/miniatures_shorts/short_N_miniature.png` ; puis `outro` colle automatiquement cette miniature en 2 premières images de chaque short (`short_outro.prepend_cover`, son décalé d'autant) et le signale dans son rapport (« PAS de miniature en 1re image » sinon) ; `livraison` copie `short_N_miniature.png` dans `2_shorts/short_N/` et signale un short sans miniature. ORDRE pour chaque épisode : miniatures de shorts AVANT `outro`.
 - **Logo de l'invité TOUJOURS dans la couleur officielle de son site** (Arthur, 19/11/2026 : « à chaque fois, il faut que tu mettes le logo dans la couleur officielle de leur website ») : variante `assets/guests/<nom>_on_light.svg|png` (couleur relevée sur le site de l'entreprise, ex. Coty bleu marine `#002554`), posée sur une pastille blanche pour rester lisible ; à créer pour chaque nouvel invité. Vaut pour tout visuel où paraît le logo de l'invité.
 
+## Article de blog GEO, toujours en FRANÇAIS ET en ANGLAIS (Arthur, 08/12/2026 : « rajoute la création d'article dans le workflow général, et on supprimera ensuite le skill pour ne pas faire un doublon. Il faut qu'à chaque fois, ce soit un article en français et en anglais »)
+
+- 6e colonne du process (skill `podcast-clips`, § « Article de blog GEO » ; schéma `docs/v2/process.js`, process `article`). Méthode = copie
+  du skill `podcast-to-article:podcast-transcript-article` (à supprimer par Arthur) dans `MARQUES/ai-corner/article.md`, avec les règles du
+  dépôt en tête ; modèles `MARQUES/ai-corner/references/article_E23_coty.md` (publié) et E24 (`EPISODES/ai-corner/E24_shana-inch_elevenlabs/travail/article/`).
+- Pas de commande du CLI : Claude écrit dans `travail/article/` : `plan.md` (mots-clés, carte des thèmes, 7 H2 en questions, échanges Thomas /
+  invité, FAQ) -> **validation de l'équipe** -> `article_FR.md` + `article_EN.md` (chacun écrit dans sa langue, même structure) + vérification des
+  faits (transcription = seule source) -> `paquet_publication.md` -> brouillon Webflow (collection Blog `69dd73b0c6885044642d76a0`, EN en langue
+  principale, variante FR `6a1bafec5999bd42268aed01`, `isDraft: true`, jamais publié par Claude) -> l'équipe ajoute image, liens des shorts, date,
+  accord de l'invité sur ses chiffres, et publie.
+- `livraison` copie les deux articles et le paquet dans `LIVRABLES/7_article_blog/` ; une seule langue = ⚠️ dans `LISEZMOI.md`.
+
 ## Mail podcast de Thomas : `newsletter` (idée de Thomas, 08/10/2026 ; Arthur, 12/10/2026 : « rajoute un 5e workflow, une
 newsletter dans ce style-là : un mail qui part direct de la part du founder »)
 
