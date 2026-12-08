@@ -137,7 +137,7 @@ def score_frame(path: Path, side: str) -> dict | None:
         eyes.append(float(np.abs(np.diff(patch.astype(np.float32), axis=0)).mean()) if patch.size else 0.0)
     want = 1 if side == "left" else -1
     look = want * yaw                                          # regard vers le centre de la miniature
-    return {"path": str(path), "t": float(path.stem[2:]), "conf": conf, "sharp": sharp, "yaw": yaw,
+    return {"path": str(path), "t": float(path.stem[2:]) if path.stem[2:].replace(".", "", 1).isdigit() else 0.0, "conf": conf, "sharp": sharp, "yaw": yaw,
             "look": look, "pitch": pitch, "smile": smile, "happy": happy, "eyes": min(eyes), "face_h": float(fh / h),
             "face_cx": float((x + fw / 2) / w), "face_cy": float((y + fh / 2) / h)}
 

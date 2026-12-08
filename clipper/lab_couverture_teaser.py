@@ -130,9 +130,14 @@ def design_split(v: int, d: dict) -> str:
 
 def design_h(d: dict, w: int = 1920, h: int = 1080) -> str:
     """Même couverture que D3 pour le teaser HORIZONTAL 16:9 (Arthur, 08/12/2026 : « fais la même cover pour le teaser horizontal ») :
-    l'invitée à gauche, Thomas à droite (photos serrées, hauteur entière de la caméra), bandeau bleu nuit au milieu avec le logo
+    les deux face à face, chacun du côté où il REGARDE L'AUTRE (photos serrées, hauteur entière de la caméra), bandeau bleu nuit au milieu avec le logo
     AI Partners, « TEASER », le titre et « Nouvel épisode avec <logo> ». Aucun texte ni logo sur un visage."""
     logo = _uri(BRAND / "assets" / "logo.png")
+    # LES DEUX SE REGARDENT (Arthur, 08/12/2026 : « inverse les deux interlocuteurs pour qu'ils se regardent, retiens ça comme règle ») :
+    # celui dont la tête est tournée vers la droite de l'image (yaw YuNet > 0) va à GAUCHE, l'autre à droite
+    left, right = d["crop_guest_h"], d["crop_host_h"]
+    if d.get("yaw_host", 0) > d.get("yaw_guest", 0):
+        left, right = right, left
     bw = 820                                               # largeur du bandeau central
     pw = (w - bw) // 2
     inv = (f"<span style='background:#fff;border-radius:999px;padding:12px 28px;display:inline-flex'>"
@@ -144,7 +149,7 @@ def design_h(d: dict, w: int = 1920, h: int = 1080) -> str:
              f"object-fit:cover;object-position:50% 50%'>")
     return (f"<html><head><meta charset='utf-8'><style>{_fonts()}body{{margin:0}}.c{{position:relative;width:{w}px;height:{h}px;"
             f"overflow:hidden;font-family:M;background:{NAVY}}}</style></head><body><div class='c'>"
-            + photo(_uri(d["crop_guest_h"]), 0) + photo(_uri(d["crop_host_h"]), w - pw)
+            + photo(_uri(left), 0) + photo(_uri(right), w - pw)
             + f"<div style='position:absolute;top:0;bottom:0;left:{pw}px;width:{bw}px;background:{NAVY};display:flex;flex-direction:column;"
               f"align-items:center;justify-content:center;text-align:center;gap:36px;box-shadow:0 0 50px rgba(0,0,0,.45)'>"
               f"<img src='{logo}' style='height:46px;margin-bottom:24px'>{_badge()}{title}{avec}</div>"
@@ -216,6 +221,10 @@ def main(episode: str = "E24") -> Path:
         p = out / name
         im.crop((x0, 0, x0 + cw, im.height)).save(p, quality=95)
         return p
+    from .thumbnail import score_frame                     # sens de la tête : > 0 = tournée vers la droite de l'image
+    for k, f in (("yaw_host", d["fond_host"]), ("yaw_guest", d["fond"])):
+        sc = score_frame(f, "left")
+        d[k] = sc["yaw"] if sc else 0.0
     d["crop_host_h"] = tight_h(d["fond_host"], d["host_cut"], "fond_animateur_vertical.jpg")
     d["crop_guest_h"] = tight_h(d["fond"], d["guest_cut"], "fond_invite_vertical.jpg")
     if "--horizontal" in sys.argv:                         # couverture du teaser 16:9, même design que D3
