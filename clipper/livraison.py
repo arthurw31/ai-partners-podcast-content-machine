@@ -9,7 +9,7 @@ finales de chaque livrable, pour qu'on n'ait plus qu'à le copier dans le Drive 
                              short_N_linkedin_AIPARTNERS_EN.txt, short_N_instagram_tiktok_youtube_FR.txt : à coller tels quels)
     3_carrousel_linkedin/    carrousel.pdf · slides/ · post_linkedin.md
     4_newsletter/            email.html · email.txt · objet.txt · apercu.png · images/
-    5_teaser/                teaser .mp4
+    5_teaser/                teaser .mp4, teaser vertical (9:16) + sa couverture, textes
     6_pour_validation_invite/  À PARTAGER À L'INVITÉ (lien du dossier Drive) : épisode, teaser, shorts et posts de communication,
                              nommés pour lui (Arthur, 02/12/2026 : « tous les éléments à envoyer à l'invité pour qu'ils checkent »)
 
@@ -84,6 +84,9 @@ def _guest_folder(work: Path, out: Path, done: list, clips: dict, title: dict, s
     tz = work / "renders" / "teaser.mp4"
     if tz.exists():
         _copy(tz, g / "2_Teaser" / f"AI_Corner_{num}_teaser.mp4", done)
+    tv = work / "livrables" / "teaser_vertical_9x16.mp4"
+    if tv.exists():
+        _copy(tv, g / "2_Teaser" / f"AI_Corner_{num}_teaser_vertical.mp4", done)
     n_sh = 0
     for c in clips.get("clips", []):
         n = int(c["index"])
@@ -297,6 +300,19 @@ def build(brand, video: Path, work: Path) -> tuple[Path, list[tuple[str, str, st
             done.append(f)
         rows.append((OK if len(have_t) == 3 else MISSING, "textes du teaser (LinkedIn de Thomas FR, LinkedIn AI PARTNERS EN, Instagram / YouTube)",
                      "à jour" if len(have_t) == 3 else "pas encore rédigés (`posts --force`)"))
+
+    # teaser VERTICAL (Arthur, 08/12/2026 : « un nouveau livrable à chaque fois : le teaser en vertical, avec une couverture en 1re image ») :
+    # codes du teaser en 9:16 + outro des shorts + couverture ; mêmes textes que le teaser
+    tv = work / "livrables" / "teaser_vertical_9x16.mp4"
+    cov = work / "couverture_teaser" / "teaser_vertical_couverture.png"
+    if tv.exists():
+        _copy(tv, out / "5_teaser" / "teaser_vertical.mp4", done)
+        if cov.exists():
+            _copy(cov, out / "5_teaser" / "teaser_vertical_couverture.png", done)
+        rows.append((OK if cov.exists() else WARN, "teaser vertical (9:16)",
+                     "avec l'outro et sa couverture en 1re image" if cov.exists() else "PAS de couverture (`lab_couverture_teaser --final`)"))
+    else:
+        rows.append((MISSING, "teaser vertical (9:16)", "pas encore fait"))
 
     # ---- 6. dossier à partager à l'invité pour validation (Arthur, 02/12/2026 : « un 6e dossier avec tous les éléments à envoyer
     # à l'invité pour qu'ils checkent que tout est bon ; classe bien avec des noms de dossier compréhensibles pour l'invité »)

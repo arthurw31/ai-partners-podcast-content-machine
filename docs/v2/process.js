@@ -14,7 +14,7 @@ window.PROCESS = {
     { title: "Titre validé", from: { proc: "titre", step: 3 },
       unlocks: [{ proc: "episode", step: 4, what: "la description YouTube de l'épisode" }] },
     { title: "Miniature choisie", from: { proc: "titre", step: 5 },
-      unlocks: [{ proc: "shorts", step: 11, what: "l'outro des shorts" }, { proc: "mail", step: 2, what: "la mise en page du mail" }] }
+      unlocks: [{ proc: "shorts", step: 11, what: "l'outro des shorts" }, { proc: "episode", step: 10, what: "l'outro et la couverture du teaser vertical" }, { proc: "mail", step: 2, what: "la mise en page du mail" }] }
   ],
 
   processes: [
@@ -129,11 +129,11 @@ window.PROCESS = {
     {
       id: "episode", num: 3, title: "Épisode + teaser", group: "main",
       pitch: "Claude dérushe, la machine monte comme le monteur et ajoute un teaser en ouverture.",
-      deliverable: "Épisode 1080p, teaser, chapitres, description YouTube",
+      deliverable: "Épisode 1080p, teaser (16:9 et vertical), chapitres, description YouTube",
       duration: "≈ 15 min pour l'aperçu, plus le rendu final",
       status: { level: "ok", text: "Validé sur E23" },
       summary: "L'épisode n'est pas rendu par le même moteur que les shorts (ce serait 9 à 10 h) : le corps est assemblé plan par plan, seul le teaser passe par le moteur d'animation.",
-      improve: ["Teaser : seule la carte invité est gardée en motion design (chiffres animés et sons désactivés le 09/10)."],
+      improve: ["Teaser : seule la carte invité est gardée en motion design (chiffres animés et sons désactivés le 09/10).", "Teaser vertical : encore un script d'essai (E24), à brancher dans episode-render."],
       steps: [
         { actor: "claude", title: "Dérushage par Claude", short: "Il repère ce qu'il faut retirer : fausses prises, hors antenne, questions reposées.",
           details: ["Garde la dernière prise de l'intro et l'au revoir.", "Chaque coupe est calée sur des mots exacts."],
@@ -169,7 +169,14 @@ window.PROCESS = {
                     "Version Spotify : même vidéo, couleurs constantes et sans liste d'édition, comme Spotify l'exige."],
           origin: "Arthur, 04/11/2026 : « ça marche, retiens de faire ça dans le framework »",
           cmd: "python -m clipper episode-render …", files: ["travail/episode/<E>_episode.mp4", "travail/episode/<E>_episode_YOUTUBE_1440p.mp4", "travail/episode/<E>_episode_SPOTIFY.mp4"] },
-        { actor: "livrable", title: "Épisode 1080p", short: "Avec son teaser, ses chapitres et sa description ; à mettre sur YouTube : la version 1440p." }
+        { actor: "auto", title: "Teaser vertical (9:16)", short: "Le même teaser en vertical pour Instagram, TikTok et YouTube Shorts, avec les codes du teaser et une couverture en 1re image.",
+          details: ["Mêmes extraits que le teaser ; sous-titres géants alignés à gauche, logo en haut à droite, musique, zooms, carte invité : il ne se confond pas avec les shorts.",
+                    "Le plan large devient un écran partagé (les deux gros plans l'un sur l'autre), jamais pendant la carte de l'invité.",
+                    "Fin : l'outro des shorts (carte « L'épisode complet » avec la miniature).",
+                    "Couverture : l'invité en haut, Thomas en bas, bandeau bleu nuit au milieu avec « TEASER », le titre de la miniature et le logo de l'invité ; aucun logo ni texte sur un visage."],
+          origin: "Arthur, 08/12/2026 : « un nouveau livrable à faire à chaque fois : le teaser en vertical, avec une couverture pour qu'on le voie sur Insta ou YouTube » ; « reprends vraiment les codes du teaser ».",
+          duration: "≈ 6 min de rendu", cmd: "python -m clipper.lab_couverture_teaser --final D3", files: ["travail/livrables/teaser_vertical_9x16.mp4", "travail/couverture_teaser/teaser_vertical_couverture.png"] },
+        { actor: "livrable", title: "Épisode 1080p", short: "Avec son teaser, ses chapitres et sa description ; à mettre sur YouTube : la version 1440p. Plus le teaser vertical et sa couverture." }
       ]
     },
 

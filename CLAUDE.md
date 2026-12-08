@@ -462,6 +462,12 @@ shorts il faut que la miniature soit validée »)
   shorts dans `livrables_provisoires/` ; `livrables/` et le choix officiel (`thumbnail --pick`) ne sont jamais touchés. Dès
   la miniature choisie : `outro` sans option refait les livrables pour de bon.
 
+## Teaser VERTICAL : nouveau livrable à chaque épisode (Arthur, 08/12/2026 : « une version du teaser en format vertical, comme les shorts, avec une couverture en première image pour qu'on le voie sur Insta ou YouTube »)
+
+- Montage aux CODES DU TEASER en 9:16 (une 1re version au style des shorts a été refusée : « que c'est pas un short et que c'est un teaser ; sous-titres, structure, musique de fond, reprends vraiment les codes du teaser ») : `teaser_brand` + formats 9x16 (sous-titres géants 80 px, 13 caractères par ligne, alignés à gauche, 2e ligne décalée ; logo AI Partners en haut à droite ; musique ; zooms ; carte de l'invité), mêmes extraits que le teaser 16:9, plan large -> écran partagé (jamais pendant la carte de l'invité, sinon son nom tombe sur l'animateur). Fin = outro des shorts. E24 : script d'essai (clip 97, `renders/teaser_vertical_9x16.mp4`, puis `livrables/teaser_vertical_9x16.mp4` avec outro et couverture) ; pas encore une commande du CLI.
+- Couverture : `clipper/lab_couverture_teaser.py --final D3` -> `travail/couverture_teaser/teaser_vertical_couverture.png` (invité en haut, animateur en bas, photos recadrées serré d'après le détourage, bandeau bleu nuit au milieu : « TEASER » écrit simplement en jaune espacé, sans encadré (« l'encadré jaune, ça va pas »), titre de la miniature YouTube, « Nouvel épisode avec <logo> » ; logo AI Partners dans un bandeau en haut, JAMAIS sur une tête). Collée en 2 premières images (`short_outro.prepend_cover`).
+- `livraison` : `5_teaser/teaser_vertical.mp4` + `teaser_vertical_couverture.png` et `6_pour_validation_invite/2_Teaser/` ; textes = ceux du teaser.
+
 ## Miniature YouTube : NOUVEAU MODÈLE « texte au centre » (Arthur et Thomas, 02/12/2026 : « retiens pour la prochaine fois de faire sur ce modèle »)
 
 - Validé sur E24 (`EPISODES/ai-corner/E24_shana-inch_elevenlabs/travail/miniatures_centre/proposition_finale.jpg`), inspiré de la mise
