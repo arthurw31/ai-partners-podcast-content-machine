@@ -12,7 +12,7 @@ finales de chaque livrable, pour qu'on n'ait plus qu'à le copier dans le Drive 
     5_teaser/                teaser .mp4, teaser vertical (9:16) + sa couverture, textes
     6_pour_validation_invite/  À PARTAGER À L'INVITÉ (lien du dossier Drive) : épisode, teaser, shorts et posts de communication,
                              nommés pour lui (Arthur, 02/12/2026 : « tous les éléments à envoyer à l'invité pour qu'ils checkent »)
-    7_article_blog/          article GEO du site, en FRANÇAIS ET EN ANGLAIS (article_FR.md, article_EN.md) + paquet_publication.md
+    7_article_blog/          article GEO du site, en FRANÇAIS ET EN ANGLAIS (article_FR.md, article_EN.md) + couvertures <slug>-fr/-en.webp + paquet_publication.md
                              (title, meta, slug, schéma, image, vérification des faits) ; brouillon déjà créé dans Webflow (08/12/2026)
 
 Le pipeline n'écrit JAMAIS dans LIVRABLES : seule cette commande le fait, à partir de travail/. Chaque élément est contrôlé
@@ -338,6 +338,12 @@ def build(brand, video: Path, work: Path) -> tuple[Path, list[tuple[str, str, st
     for f in [f"article_{l}.md" for l in langs] + ["paquet_publication.md"]:
         if (art / f).exists():
             _copy(art / f, out / "7_article_blog" / f, done)
+    # couverture de chaque langue (Arthur, 09/12/2026 : `python -m clipper.article_cover`, WebP 1920 x 1080)
+    covers = sorted((art / "couverture").glob("*-??.webp")) if (art / "couverture").exists() else []
+    for f in covers:
+        _copy(f, out / "7_article_blog" / f.name, done)
+    if langs and len(covers) < 2:
+        rows.append((WARN, "couverture de l'article (FR + EN)", "à faire : python -m clipper.article_cover --episode E<n>, puis Webflow"))
     if len(langs) == 2:
         rows.append((OK, "article de blog (FR + EN)", "article_FR.md, article_EN.md et paquet de publication"))
     elif langs:

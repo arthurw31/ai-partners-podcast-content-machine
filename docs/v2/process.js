@@ -270,7 +270,7 @@ window.PROCESS = {
       duration: "≈ 20 min de rédaction",
       status: { level: "ok", text: "Fait sur E23 et E24 ; intégré au process le 08/12/2026" },
       summary: "L'épisode devient un article du site, construit seulement sur ce qui a été dit, autour du mot-clé que les gens cherchent. Toujours deux langues.",
-      improve: ["Volumes des mots-clés mesurés seulement si DataForSEO est connecté.", "Liens des shorts et image de couverture ajoutés à la main dans Webflow."],
+      improve: ["Volumes des mots-clés mesurés seulement si DataForSEO est connecté.", "Liens des shorts ajoutés à la main dans Webflow."],
       steps: [
         { actor: "claude", title: "Claude lit l'épisode", short: "Thèmes les plus discutés, échanges entre Thomas et l'invité, noms corrigés.",
           details: ["La transcription est la seule source : aucun chiffre ni lien externe.", "Carte des thèmes avec leur part de l'épisode ; un thème cité en passant est écarté."],
@@ -286,7 +286,13 @@ window.PROCESS = {
           checks: ["Chiffre ou avis absent de l'épisode : retiré.", "Seuls liens : l'épisode, les pages du site AI Partners, la réservation.", "Jamais de tiret « — »."],
           files: ["travail/article/paquet_publication.md"], loop: { to: 3, label: "à corriger : Claude réécrit" } },
         { actor: "claude", title: "Brouillon dans Webflow", short: "Version anglaise et variante française, jamais publiées par Claude." },
-        { actor: "equipe", title: "L'équipe complète et publie", short: "Image, liens des shorts, date, accord de l'invité sur ses chiffres." },
+        { actor: "claude", title: "Couverture FR et EN", short: "Le modèle Canva du blog refait dans le dépôt, avec le titre de chaque article, posé sur le brouillon.",
+          details: ["Fond du modèle « AI PARTNERS - ARTICLE TEMPLATE » reconstitué à partir des couvertures déjà publiées ; titre en Inter blanc, centré.", "Image écrite directement en WebP 1920 × 1080, texte alternatif « <titre> - AI Partners »."],
+          checks: ["Le titre tient dans sa zone, sans déborder (3 lignes au plus).", "Une couverture par langue.", "Statut brouillon inchangé, site non publié."],
+          origin: "Arthur et Mohamed, 09/12/2026 : « je veux bien que tu crées à chaque fois l'image et que tu la mettes sur Webflow ».",
+          cmd: "python -m clipper.article_cover --episode E<n>",
+          files: ["travail/article/couverture/<slug>-fr.webp", "travail/article/couverture/<slug>-en.webp"] },
+        { actor: "equipe", title: "L'équipe complète et publie", short: "Liens des shorts, date, accord de l'invité sur ses chiffres." },
         { actor: "livrable", title: "Article FR + EN", short: "En ligne sur le blog, copié dans LIVRABLES/7_article_blog/." }
       ]
     },

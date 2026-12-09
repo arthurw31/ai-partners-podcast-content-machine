@@ -13,17 +13,26 @@ qu'elle a été validée sur l'article Coty) en est la copie, avec les règles p
 3. **Fichiers** dans `EPISODES/<marque>/<épisode>/travail/article/` :
    `plan.md` (mots-clés, carte des thèmes, 7 H2, FAQ, écartés, noms corrigés, à confirmer) -> STOP, validation de l'équipe ;
    puis `article_FR.md`, `article_EN.md`, `paquet_publication.md` (H1, title ≤ 60, meta ≤ 155, slug, JSON-LD, prompt de
-   l'image de couverture, tableau de vérification des faits, « à confirmer avant publication »).
+   couverture (voir 5), tableau de vérification des faits, « à confirmer avant publication »).
    `livraison` les copie dans `LIVRABLES/7_article_blog/` (et signale s'il manque une langue).
 4. **Webflow** : après validation du texte, créer l'article EN BROUILLON (`isDraft: true`, jamais publié par Claude) dans la
    collection Blog (`69dd73b0c6885044642d76a0`) : version anglaise dans la langue principale, puis variante française
    (même `id`, `cmsLocaleIds` = `6a1bafec5999bd42268aed01`). Mêmes champs que l'article Coty (name, slug, short-description = H1,
    sub-heading = chapeau, reading-time, author / author-name Thomas Spitz, catégorie AI PODCAST, main-content en HTML riche
    avec la vidéo YouTube intégrée, meta-title, meta-description, schema-json-ld, dates). Liens internes FR en `/fr/…`.
-5. **L'équipe complète dans Webflow puis publie** : image de couverture, liens des shorts (bloc « L'épisode en 60 secondes »),
+5. **Couverture de l'article, pour CHAQUE langue (FR ET EN)**, juste après l'écriture de l'article dans le CMS (Arthur et Mohamed,
+   09/12/2026 : « je veux bien que tu crées à chaque fois l'image et que tu la mettes sur Webflow ; refais ce modèle depuis le
+   dépôt ») : `python -m clipper.article_cover --episode E<n>` refait le modèle Canva « AI PARTNERS - ARTICLE TEMPLATE »
+   (DAHKrayXrYY, jamais modifié) dans le dépôt : fond `assets/article/fond_couverture_article.png` + titre de l'article (H1 sans
+   l'année, ou ligne « | Titre de couverture | fr | en | » du paquet) en Inter SemiBold blanc, contrôle qu'il tient sans déborder,
+   1920 × 1080, écrit DIRECTEMENT en WebP (`travail/article/couverture/<slug>-fr.webp` et `-en.webp`, plus de JPG ni de conversion
+   CloudConvert / Zapier). Regarder `couverture/planche.jpg`, puis dans Webflow : téléverser chaque WebP (asset), remplir
+   `main-image-image-field` de la langue (EN = langue principale, FR = `6a1bafec5999bd42268aed01`) avec l'URL et le texte
+   alternatif « <titre> - AI Partners » (`couverture/alt.txt`). NE PAS changer le statut brouillon / publié ni publier le site.
+6. **L'équipe complète dans Webflow puis publie** : liens des shorts (bloc « L'épisode en 60 secondes »),
    date de publication, accord de l'invité sur les chiffres de son entreprise.
-6. Ponctuation : jamais de tiret cadratin ; en français, espace insécable avant « : ; ? ! » et à l'intérieur des « ».
-7. Modèles : `references/article_E23_coty.md` (article publié, ce qui a été gardé / coupé) et l'article E24
+7. Ponctuation : jamais de tiret cadratin ; en français, espace insécable avant « : ; ? ! » et à l'intérieur des « ».
+8. Modèles : `references/article_E23_coty.md` (article publié, ce qui a été gardé / coupé) et l'article E24
    (`EPISODES/ai-corner/E24_shana-inch_elevenlabs/travail/article/`, FR + EN).
 
 ---

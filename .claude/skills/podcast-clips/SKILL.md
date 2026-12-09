@@ -383,8 +383,12 @@ est prête (en parallèle des autres colonnes) ; le lien YouTube de l'épisode e
    tableau de vérification des faits (chaque chiffre, nom, avis -> passage de la transcription) : ce qui dérive est corrigé
    ou retiré (boucle « à corriger »). Puis `paquet_publication.md` (title, meta, slug, JSON-LD, image, à confirmer).
 4. Après accord de l'équipe : brouillon dans Webflow (collection Blog, EN en langue principale + variante FR), jamais publié
-   par toi. L'équipe ajoute l'image, les liens des shorts et la date, fait valider les chiffres par l'invité, puis publie.
-5. `livraison` copie les deux articles et le paquet dans `LIVRABLES/7_article_blog/` (⚠️ s'il manque une langue).
+   par toi.
+5. Couverture FR ET EN (Arthur, 09/12/2026) : `python -m clipper.article_cover --episode E<n>` (modèle Canva refait dans le dépôt,
+   WebP 1920 × 1080 natif, ~30 s), regarder `travail/article/couverture/planche.jpg`, puis téléverser chaque WebP sur Webflow et
+   remplir `main-image-image-field` de sa langue avec le texte alternatif de `couverture/alt.txt`, sans changer le statut
+   brouillon ni publier. L'équipe ajoute les liens des shorts et la date, fait valider les chiffres par l'invité, puis publie.
+6. `livraison` copie les deux articles, les deux couvertures et le paquet dans `LIVRABLES/7_article_blog/` (⚠️ s'il manque une langue).
 
 ## Retouches courantes
 

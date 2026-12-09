@@ -617,6 +617,28 @@ def test_article_de_blog_toujours_en_francais_et_en_anglais():
     assert "7_article_blog" in src and 'for l in ("FR", "EN")' in src
 
 
+def test_couverture_d_article_fr_et_en():
+    """09/12/2026, Arthur et Mohamed : « je veux bien que tu crées à chaque fois l'image et que tu la mettes sur Webflow ; refais
+    ce modèle depuis le dépôt », couverture pour chaque langue, titre qui tient sans déborder, WebP. Le titre se coupe en 3
+    lignes au plus, un titre trop long est refusé, et la méthode, le skill et la livraison ont l'étape."""
+    from clipper import article_cover as ac
+    root = Path(__file__).resolve().parents[1]
+    assert ac.BG.exists() and ac.FONT.exists()
+    size, lines = ac.layout("AI governance: from experimentation to impact at Coty")
+    assert lines == ["AI governance: from", "experimentation to impact at Coty"] and size >= 100, (size, lines)
+    size, lines = ac.layout("AI Voice Agents in Customer Service: Moving Forward Without Driving Customers Away")
+    assert len(lines) <= 3 and all(ac._width(l, size) <= ac.MAX_W for l in lines)
+    try:
+        ac.layout("mot " * 80)
+        raise AssertionError("un titre trop long doit être refusé")
+    except ValueError:
+        pass
+    assert ac.alt("Titre") == "Titre - AI Partners"
+    assert "article_cover" in (root / "MARQUES/ai-corner/article.md").read_text(encoding="utf-8")
+    assert "article_cover" in (root / ".claude/skills/podcast-clips/SKILL.md").read_text(encoding="utf-8")
+    assert '"*-??.webp"' in (root / "clipper/livraison.py").read_text(encoding="utf-8")
+
+
 def test_reecoute_ne_remplace_jamais_un_mot_de_sens():
     """30/11/2026, teaser E24 : la réécoute de contrôle entendait « Il n'y a » et remplaçait « Une IA, » de la
     transcription : « Une IA, absolument pas » s'affichait « Il n'y a absolument pas » (Arthur : « crée un système qui
